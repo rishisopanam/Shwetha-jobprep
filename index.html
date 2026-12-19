@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SWE to Senior Data Engineer — Baker Hughes Prep Hub</title>
 
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="theme-color" content="#006B54" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DE Prep Hub" />
+  <meta name="description" content="Shwetha's all-in-one SWE to Senior Data Engineer prep hub for Baker Hughes (Req R166614)." />
+
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -71,6 +79,33 @@
     </div>
   </div>
 
+  <!-- Dismissible Android PWA Install Banner -->
+  <div id="pwa-install-banner" class="bg-bh-50 dark:bg-bh-950/70 border-b border-bh-200 dark:border-bh-800/70 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-bh-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+          📲
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+            Install as Android App
+          </h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+            Add <strong>Shwetha&rsquo;s DE Prep Hub</strong> to your home screen for quick, full-screen study access anytime.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <button id="pwa-banner-install-btn" class="px-4 py-2 rounded-lg bg-bh-600 hover:bg-bh-700 text-white text-xs font-semibold transition shadow-sm flex items-center gap-1.5">
+          <span>Install App</span>
+        </button>
+        <button id="pwa-banner-dismiss-btn" aria-label="Dismiss install banner" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-semibold transition">
+          Not now
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Sticky Top Navigation Bar -->
   <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -98,8 +133,8 @@
         </div>
 
         <!-- Overall Readiness Progress Bar + Desktop Dark Mode Toggle -->
-        <div class="flex items-center gap-4 w-full sm:w-auto">
-          <div class="flex-1 sm:w-64">
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <div class="flex-1 sm:w-56">
             <div class="flex items-center justify-between text-xs font-semibold mb-1">
               <span class="text-slate-600 dark:text-slate-300">Overall Readiness</span>
               <span id="overall-progress-text" class="text-bh-600 dark:text-bh-400">0%</span>
@@ -108,6 +143,11 @@
               <div id="overall-progress-bar" class="h-full bg-bh-600 dark:bg-bh-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
+
+          <button id="pwa-header-install-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-bh-600 hover:bg-bh-700 text-white text-xs font-semibold transition shadow-sm shrink-0" title="Install as Android App">
+            <span>📲</span>
+            <span class="hidden md:inline">Install App</span>
+          </button>
 
           <button id="theme-toggle-desktop" aria-label="Toggle Dark Mode" class="hidden sm:flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0" title="Toggle Light/Dark Mode">
             <span class="theme-icon text-sm">🌙</span>
@@ -510,1134 +550,228 @@
     </div>
   </footer>
 
+  <!-- PWA Manual Install Fallback Modal (for Android browsers/iframes without beforeinstallprompt) -->
+  <div id="pwa-manual-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-bh-600 px-5 py-4 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">📲</span>
+          <h3 class="text-base font-bold">Install on Android Chrome</h3>
+        </div>
+        <button id="pwa-modal-close-x" aria-label="Close modal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold transition">
+          &times;
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Your browser didn&rsquo;t trigger an automatic install prompt (this is common inside preview frames or if already installed). Follow these 3 quick steps in Android Chrome:
+        </p>
+        <ol class="space-y-3 text-sm text-slate-700 dark:text-slate-200">
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+            <span class="w-6 h-6 rounded-full bg-bh-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Tap the <strong>three-dot menu (&#8942;)</strong> in the top-right corner of Chrome.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+            <span class="w-6 h-6 rounded-full bg-bh-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Tap <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+            <span class="w-6 h-6 rounded-full bg-bh-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Tap <strong>&ldquo;Install&rdquo;</strong> to launch it like a native app.</span>
+          </li>
+        </ol>
+        <div class="pt-2 flex justify-end">
+          <button id="pwa-modal-close-btn" class="px-4 py-2 rounded-xl bg-bh-600 hover:bg-bh-700 text-white text-xs font-semibold transition shadow-sm">
+            Got it
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ======================================================================= -->
   <!-- APPLICATION LOGIC & DATA                                                -->
   <!-- ======================================================================= -->
   <script>
     // =========================================================================
-    // 1. DATA DEFINITIONS
+    // 9. PWA SETUP (MANIFEST, SERVICE WORKER, INSTALL PROMPT & FALLBACK)
     // =========================================================================
+    let deferredInstallPrompt = null;
+    const STORAGE_KEY_PWA_DISMISSED = "bh_sde_pwa_dismissed_v1";
 
-    const ROADMAP_WEEKS = [
-      {
-        week: 1,
-        title: "Week 1: Advanced SQL & Python for DE",
-        subtitle: "Build immediate confidence on your quickest wins",
-        categoryKey: "sql_python",
-        tasks: [
-          { id: "w1_1", text: "Master CTEs (Common Table Expressions) vs. Subqueries", skill: "sql" },
-          { id: "w1_2", text: "Practice Window Functions: ROW_NUMBER, RANK, DENSE_RANK, LEAD, LAG", skill: "sql" },
-          { id: "w1_3", text: "Learn SQL query tuning basics & reading EXPLAIN plans", skill: "sql" },
-          { id: "w1_4", text: "Practice Python file handling for CSV, JSON, and Parquet", skill: "python" },
-          { id: "w1_5", text: "Write modular Python ETL functions with logging & exception handling", skill: "python" },
-          { id: "w1_6", text: "Solve 15 medium/hard SQL problems on DataLemur", skill: "sql" }
-        ]
-      },
-      {
-        week: 2,
-        title: "Week 2: PySpark Core & Performance",
-        subtitle: "Master the distributed computing mental shift",
-        categoryKey: "pyspark",
-        tasks: [
-          { id: "w2_1", text: "Understand Spark Architecture: Driver, Executors, Jobs, Stages, Tasks", skill: "pyspark" },
-          { id: "w2_2", text: "Grasp Lazy Evaluation: Transformations vs. Actions", skill: "pyspark" },
-          { id: "w2_3", text: "Practice DataFrame API: select, filter, withColumn, groupBy/agg", skill: "pyspark" },
-          { id: "w2_4", text: "Learn Joins & Broadcast Joins for optimizing large-to-small joins", skill: "pyspark" },
-          { id: "w2_5", text: "Understand Partitioning, Shuffles, and spotting/fixing Data Skew", skill: "pyspark" },
-          { id: "w2_6", text: "Learn why to avoid Python UDFs and use built-in pyspark.sql.functions", skill: "pyspark" }
-        ]
-      },
-      {
-        week: 3,
-        title: "Week 3: Databricks, Delta Lake & Workflows",
-        subtitle: "Hands-on mastery of the Baker Hughes Lakehouse stack",
-        categoryKey: "databricks",
-        tasks: [
-          { id: "w3_1", text: "Create a Databricks Free Edition workspace and run your first notebook", skill: "databricks" },
-          { id: "w3_2", text: "Understand Medallion Architecture: Bronze, Silver, and Gold layers", skill: "databricks" },
-          { id: "w3_3", text: "Learn Delta Lake ACID transactions & Time Travel (VERSION AS OF)", skill: "databricks" },
-          { id: "w3_4", text: "Implement Delta MERGE (Upserts) for idempotent data pipelines", skill: "databricks" },
-          { id: "w3_5", text: "Practice OPTIMIZE (Z-Order/Liquid Clustering), VACUUM & Schema Evolution", skill: "databricks" },
-          { id: "w3_6", text: "Orchestrate a multi-task Databricks Workflow with retries & alerts", skill: "databricks" }
-        ]
-      },
-      {
-        week: 4,
-        title: "Week 4: Data Modeling, Quality & Mock Interviews",
-        subtitle: "Elevate to Senior Data Engineer (Grade 09) thinking",
-        categoryKey: "modeling",
-        tasks: [
-          { id: "w4_1", text: "Contrast OLTP vs. OLAP and Star Schema vs. Snowflake Schema", skill: "modeling" },
-          { id: "w4_2", text: "Design Fact vs. Dimension tables for an energy/drilling use case", skill: "modeling" },
-          { id: "w4_3", text: "Implement Slowly Changing Dimensions: SCD Type 1 & SCD Type 2", skill: "modeling" },
-          { id: "w4_4", text: "Build Data Quality checks: null, schema, and row-count reconciliation", skill: "modeling" },
-          { id: "w4_5", text: "Understand AI-ready data foundations & Unity Catalog governance", skill: "modeling" },
-          { id: "w4_6", text: "Complete all 24 questions in the Interview Bank & rehearse SWE-to-DE pitch", skill: "modeling" }
-        ]
-      }
-    ];
+    function createAppIconDataUri(size) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="#006B54"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="${Math.round(size * 0.36)}">BH</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
 
-    const SKILL_GAPS = [
-      {
-        id: "sql",
-        title: "1. Advanced SQL & Query Optimization",
-        desc: "CTEs, Window Functions, EXPLAIN plans, indexing & analytical tuning.",
-        questionCategory: "Advanced SQL"
-      },
-      {
-        id: "python",
-        title: "2. Python for Data Engineering",
-        desc: "Modular ETL, generators/chunking, JSON/Parquet, logging & error handling.",
-        questionCategory: "Python for DE"
-      },
-      {
-        id: "pyspark",
-        title: "3. PySpark & Distributed Computing",
-        desc: "Lazy evaluation, DataFrames, shuffles, broadcast joins & data skew.",
-        questionCategory: "PySpark"
-      },
-      {
-        id: "databricks",
-        title: "4. Databricks, Delta Lake & Workflows",
-        desc: "Medallion Architecture, ACID, Time Travel, MERGE, OPTIMIZE/VACUUM & Jobs.",
-        questionCategory: "Databricks & Delta Lake"
-      },
-      {
-        id: "modeling",
-        title: "5. Data Modeling & Data Quality",
-        desc: "Star vs. Snowflake, Fact/Dim tables, SCD Type 1 & 2, validation & governance.",
-        questionCategory: "Data Modeling & Quality"
-      }
-    ];
-
-    const RESOURCES = [
-      {
-        title: "PySpark - Zero to Hero Playlist",
-        author: "Ease With Data",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["PySpark", "Performance"],
-        desc: "Comprehensive playlist covering Spark architecture, DataFrames, transformations, shuffles, partitioning, and skew.",
-        url: "https://www.youtube.com/playlist?list=PL2IsFZBGM_IHCl9zhRVC1EXTomkEp_1zm"
-      },
-      {
-        title: "Databricks - Zero to Hero (2026) Playlist",
-        author: "Ease With Data",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Databricks", "Delta Lake", "Unity Catalog"],
-        desc: "Up-to-date structured walkthrough of the Databricks Lakehouse platform, Delta Lake, Unity Catalog, and workflows.",
-        url: "https://www.youtube.com/playlist?list=PL2IsFZBGM_IGiAvVZWAEKX8gg1ItnxEEb"
-      },
-      {
-        title: "Data Modeling Masterclass For Data Engineers (3.5 hrs)",
-        author: "Ansh Lamba",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Data Modeling", "Databricks", "SCD"],
-        desc: "Hands-on masterclass covering OLTP vs. OLAP, Medallion layers, MERGE upserts, Star vs. Snowflake, and SCD Type 1 & 2.",
-        url: "https://www.youtube.com/watch?v=K7C1sWKQU-o"
-      },
-      {
-        title: "What is STAR Schema | Star vs Snowflake (7 min)",
-        author: "codebasics",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Data Modeling"],
-        desc: "Crisp, visual 7-minute refresher on Fact tables, Dimension tables, and Star vs. Snowflake schemas right before interviews.",
-        url: "https://www.youtube.com/watch?v=hQvCOBv_-LE"
-      },
-      {
-        title: "SQL Advance Concepts - Master Window Functions",
-        author: "Sumit Mittal",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Advanced SQL"],
-        desc: "Deep dive into ROW_NUMBER, RANK, DENSE_RANK, LEAD, and LAG—the most frequently tested SQL interview topics.",
-        url: "https://www.youtube.com/playlist?list=PLtgiThe4j67olcB82Fc3TT9q4cwWC3Is5"
-      },
-      {
-        title: "Learn Complete SQL (Beginner to Advance)",
-        author: "techTFQ",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Advanced SQL"],
-        desc: "Practical SQL series great for brushing up on complex joins, CTEs, subqueries, and analytical query patterns.",
-        url: "https://www.youtube.com/playlist?list=PLavw5C92dz9Ef4E-1Zi9KfCTXS_IN8gXZ"
-      },
-      {
-        title: "Creating and Managing Delta Tables (PySpark + Databricks 2026)",
-        author: "YouTube Tutorial",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Delta Lake", "PySpark"],
-        desc: "Practical walkthrough of creating, querying, and managing Delta Lake tables using PySpark inside Databricks.",
-        url: "https://www.youtube.com/watch?v=_29tguUvnps"
-      },
-      {
-        title: "Ultimate Data Engineering Interview Prep (13 Hours)",
-        author: "YouTube Crash Course",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Full Stack Interview Prep"],
-        desc: "Consolidated interview-focused marathon covering SQL, Python, Spark, and Data Modeling in one place.",
-        url: "https://www.youtube.com/watch?v=TiEhLLU2YpA"
-      },
-      {
-        title: "Databricks Certified Data Engineer Associate Courses (incl. Derar Alhussein Prep)",
-        author: "Udemy Topic Hub",
-        platform: "Udemy",
-        cost: "Paid (~$15 on sale)",
-        topics: ["Databricks", "PySpark", "Delta Lake"],
-        desc: "Structured certification-aligned courses matching the Baker Hughes JD almost 1-to-1: Spark, Delta Lake, ETL, and Workflows.",
-        url: "https://www.udemy.com/topic/databricks-certified-data-engineer-associate/"
-      },
-      {
-        title: "SQL for Data Analysis: Advanced SQL Querying Techniques",
-        author: "Maven Analytics",
-        platform: "Udemy",
-        cost: "Paid (~$15 on sale)",
-        topics: ["Advanced SQL"],
-        desc: "Skips beginner basics and goes straight into subqueries, CTEs, and window functions—ideal for someone with prior SQL exposure.",
-        url: "https://www.classcentral.com/course/udemy-sql-advanced-queries-428988"
-      },
-      {
-        title: "Data Warehouse - The Ultimate Guide",
-        author: "Nikolai Schuler",
-        platform: "Udemy",
-        cost: "Paid (~$15 on sale)",
-        topics: ["Data Modeling", "ETL"],
-        desc: "In-depth guide to dimensional modeling, Star/Snowflake schemas, SCDs, and modern ETL data warehousing.",
-        url: "https://www.classcentral.com/course/udemy-data-warehouse-the-ultimate-guide-105926"
-      },
-      {
-        title: "Mastering Azure Databricks for Data Engineers Specialization",
-        author: "Packt",
-        platform: "Coursera",
-        cost: "Subscription / Audit",
-        topics: ["Azure", "Databricks", "CI/CD"],
-        desc: "Directly aligns with the JD's Azure + Databricks mention, covering Spark pipelines, CI/CD, and governance.",
-        url: "https://www.coursera.org/specializations/packt-mastering-azure-databricks-for-data-engineers"
-      },
-      {
-        title: "Data Engineering with Delta Lake on Databricks",
-        author: "Pragmatic AI Labs",
-        platform: "Coursera",
-        cost: "Subscription / Audit",
-        topics: ["Delta Lake", "Medallion"],
-        desc: "Focused course on building reliable Medallion pipelines and managing Delta Lake tables on Databricks.",
-        url: "https://www.coursera.org/learn/data-engineering-with-delta-lake-on-databricks"
-      },
-      {
-        title: "Learn SQL with Databricks",
-        author: "Coursera",
-        platform: "Coursera",
-        cost: "Subscription / Audit",
-        topics: ["SQL", "Databricks"],
-        desc: "Blends advanced analytical SQL queries and query optimization directly on Spark/Databricks clusters.",
-        url: "https://www.coursera.org/learn/learn-sql-with-databricks"
-      },
-      {
-        title: "Databricks Free Edition",
-        author: "Databricks",
-        platform: "Practice & Labs",
-        cost: "Free",
-        topics: ["Hands-On Workspace"],
-        desc: "Free browser-based serverless Databricks workspace (no credit card required) for notebooks, Delta Lake, SQL, and Workflows.",
-        url: "https://www.databricks.com/learn/free-edition"
-      },
-      {
-        title: "DataLemur SQL & Python Interview Questions",
-        author: "DataLemur",
-        platform: "Practice & Labs",
-        cost: "Free / Freemium",
-        topics: ["SQL", "Python Practice"],
-        desc: "Interactive real-world SQL and Python data interview questions with instant execution and solutions.",
-        url: "https://datalemur.com/questions"
-      }
-    ];
-
-    const INTERVIEW_QUESTIONS = [
-      // ---------------- ADVANCED SQL (4) ----------------
-      {
-        id: "q1",
-        category: "Advanced SQL",
-        difficulty: "Core",
-        question: "What is the difference between ROW_NUMBER(), RANK(), and DENSE_RANK()? Show a top-N per group example.",
-        answer: `All three assign a sequential integer to rows within a partition ordered by a specified column, but they handle <strong>ties</strong> differently:<br><br>
-        &bull; <strong>ROW_NUMBER()</strong>: Always assigns unique consecutive numbers (1, 2, 3, 4), breaking ties arbitrarily.<br>
-        &bull; <strong>RANK()</strong>: Gives tied rows the same rank, then <em>skips</em> the next number(s) (1, 2, 2, 4).<br>
-        &bull; <strong>DENSE_RANK()</strong>: Gives tied rows the same rank with <em>no gaps</em> (1, 2, 2, 3).`,
-        codeLang: "sql",
-        code: `-- Find top 3 highest-ROP (Rate of Penetration) drilling runs per rig
-WITH ranked_runs AS (
-  SELECT
-    rig_id,
-    well_id,
-    avg_rop,
-    ROW_NUMBER() OVER (PARTITION BY rig_id ORDER BY avg_rop DESC) AS rn,
-    RANK()       OVER (PARTITION BY rig_id ORDER BY avg_rop DESC) AS rnk,
-    DENSE_RANK() OVER (PARTITION BY rig_id ORDER BY avg_rop DESC) AS drnk
-  FROM gold_drilling_runs
-)
-SELECT rig_id, well_id, avg_rop
-FROM ranked_runs
-WHERE drnk <= 3;`
-      },
-      {
-        id: "q2",
-        category: "Advanced SQL",
-        difficulty: "Core",
-        question: "CTEs vs. Subqueries vs. Temp Tables — when should you use each?",
-        answer: `&bull; <strong>Subqueries</strong>: Best for simple, one-off inline filters (e.g., <code>WHERE well_id IN (SELECT ...)</code>). Hard to read when deeply nested.<br>
-        &bull; <strong>CTEs (WITH clauses)</strong>: Best for readability, breaking complex analytical logic into modular steps, and recursive queries. Evaluated per query execution.<br>
-        &bull; <strong>Temp Tables (or Cached DataFrames)</strong>: Best when an expensive intermediate result is reused multiple times across different queries in the same session, or when you need to materialize/checkpoint data to break a massive query plan.`
-      },
-      {
-        id: "q3",
-        category: "Advanced SQL",
-        difficulty: "Senior",
-        question: "How do you tune and optimize a slow analytical SQL query?",
-        answer: `1. <strong>Inspect the Execution Plan</strong>: Run <code>EXPLAIN</code> / Spark UI to spot full table scans, expensive shuffles, or Cartesian joins.<br>
-        2. <strong>Filter Early (Predicate Pushdown)</strong>: Apply <code>WHERE</code> filters on partition columns (like <code>event_date</code>) before joining.<br>
-        3. <strong>Avoid <code>SELECT *</code></strong>: Columnar formats (Parquet/Delta) only read the columns you select (column pruning).<br>
-        4. <strong>Avoid Functions on Filtered/Joined Columns</strong>: Writing <code>WHERE YEAR(ts) = 2026</code> prevents partition pruning/index usage; use <code>ts &gt;= '2026-01-01'</code> instead.<br>
-        5. <strong>Eliminate Unnecessary <code>DISTINCT</code> / <code>ORDER BY</code></strong>: Both trigger expensive global shuffles/sorts.<br>
-        6. <strong>Optimize Joins</strong>: Join on properly typed keys and broadcast small dimension tables.`
-      },
-      {
-        id: "q4",
-        category: "Advanced SQL",
-        difficulty: "Core",
-        question: "How do you deduplicate records in SQL keeping only the latest record per ID?",
-        answer: `Use <code>ROW_NUMBER()</code> partitioned by the business key (e.g., <code>sensor_id</code>) and ordered by the timestamp descending, then filter for <code>rn = 1</code>. In Databricks SQL, you can also use the concise <code>QUALIFY</code> clause.`,
-        codeLang: "sql",
-        code: `-- Standard CTE approach (works everywhere)
-WITH deduped AS (
-  SELECT *,
-         ROW_NUMBER() OVER (
-           PARTITION BY well_id, sensor_id
-           ORDER BY event_timestamp DESC
-         ) AS rn
-  FROM bronze_sensor_events
-)
-SELECT * EXCEPT (rn)
-FROM deduped
-WHERE rn = 1;
-
--- Databricks SQL shorthand using QUALIFY
-SELECT *
-FROM bronze_sensor_events
-QUALIFY ROW_NUMBER() OVER (
-  PARTITION BY well_id, sensor_id
-  ORDER BY event_timestamp DESC
-) = 1;`
-      },
-
-      // ---------------- PYTHON FOR DE (3) ----------------
-      {
-        id: "q5",
-        category: "Python for DE",
-        difficulty: "Core",
-        question: "Why use Python generators and chunking instead of loading everything into a list or Pandas DataFrame?",
-        answer: `Lists and Pandas DataFrames load the entire dataset into a single machine's RAM, causing <strong>Out-Of-Memory (OOM)</strong> crashes on multi-gigabyte files. <strong>Generators</strong> (<code>yield</code>) evaluate lazily one item at a time with O(1) memory, and <strong>chunking</strong> (e.g., <code>pd.read_csv(..., chunksize=50000)</code>) processes bounded batches sequentially. For truly large datasets, switch to distributed processing with PySpark.`,
-        codeLang: "python",
-        code: `import json
-
-def stream_json_lines(filepath):
-    """Memory-efficient generator for large NDJSON telemetry files."""
-    with open(filepath, "r", encoding="utf-8") as f:
-        for line in f:
-            yield json.loads(line)
-
-for record in stream_json_lines("rig_telemetry.ndjson"):
-    if record.get("torque", 0) > 25000:
-        process_alert(record)`
-      },
-      {
-        id: "q6",
-        category: "Python for DE",
-        difficulty: "Senior",
-        question: "How do you design production-ready Python ETL code?",
-        answer: `&bull; <strong>Modularity</strong>: Separate Extract, Transform, and Load into pure, testable functions rather than one giant notebook cell.<br>
-        &bull; <strong>Idempotency</strong>: Running the pipeline twice for the same date should produce the exact same result (e.g., using overwrite-by-partition or Delta <code>MERGE</code>).<br>
-        &bull; <strong>Structured Logging &amp; Error Handling</strong>: Use Python's <code>logging</code> module (not <code>print</code>), catch specific exceptions, and log row counts/run IDs.<br>
-        &bull; <strong>Config-Driven</strong>: Pass environment paths, dates, and table names as parameters/widgets rather than hardcoding.<br>
-        &bull; <strong>Unit Testing</strong>: Test transformation logic with <code>pytest</code> and small mock DataFrames in CI/CD.`
-      },
-      {
-        id: "q7",
-        category: "Python for DE",
-        difficulty: "Core",
-        question: "How do you handle nested JSON and schema drift in Python/PySpark?",
-        answer: `In PySpark, avoid relying on <code>inferSchema=True</code> in production (it scans the whole file and can guess wrong types). Instead, define an explicit <code>StructType</code> schema, use <code>explode()</code> to flatten arrays, and dot-notation (<code>col("payload.sensor.rop")</code>) for nested structs. For unexpected new fields (schema drift), use Databricks Auto Loader's <code>_rescued_data</code> column or controlled Delta Lake schema evolution.`
-      },
-
-      // ---------------- PYSPARK (5) ----------------
-      {
-        id: "q8",
-        category: "PySpark",
-        difficulty: "Core",
-        question: "Explain Spark Architecture (Driver, Executors, Cluster Manager) and Lazy Evaluation.",
-        answer: `&bull; <strong>Driver</strong>: The brain of the Spark app. Runs <code>SparkSession</code>, builds the logical/physical execution plan (DAG), and schedules tasks.<br>
-        &bull; <strong>Cluster Manager</strong>: Allocates resources (YARN, Kubernetes, or Databricks).<br>
-        &bull; <strong>Executors</strong>: Worker JVMs that execute tasks in parallel on data partitions and hold cached data in memory.<br><br>
-        <strong>Lazy Evaluation</strong>: <em>Transformations</em> (<code>select</code>, <code>filter</code>, <code>join</code>) do not execute immediately—they only build a DAG. Execution only triggers when an <em>Action</em> (<code>count</code>, <code>show</code>, <code>write</code>) is called. This lets Spark's Catalyst Optimizer combine filters and prune columns before touching disk.`
-      },
-      {
-        id: "q9",
-        category: "PySpark",
-        difficulty: "Core",
-        question: "Narrow vs. Wide Transformations — what is a Shuffle and why is it expensive?",
-        answer: `&bull; <strong>Narrow Transformations</strong> (<code>filter</code>, <code>select</code>, <code>withColumn</code>): Each input partition contributes to at most one output partition. No data moves across the network.<br>
-        &bull; <strong>Wide Transformations</strong> (<code>groupBy</code>, <code>join</code>, <code>distinct</code>, <code>repartition</code>): Data from multiple partitions must be redistributed across executors by key. This movement is a <strong>Shuffle</strong>.<br><br>
-        <strong>Why Shuffles are expensive</strong>: They involve disk I/O (writing shuffle files), serialization/deserialization, and heavy network transfer across cluster nodes.`
-      },
-      {
-        id: "q10",
-        category: "PySpark",
-        difficulty: "Core",
-        question: "Explain Broadcast Joins in PySpark and when to use them.",
-        answer: `When joining a massive fact table (e.g., billions of sensor readings) with a small dimension table (e.g., 500 wells, &lt;10MB–100MB), a normal Sort-Merge Join shuffles both tables. A <strong>Broadcast Join</strong> sends a copy of the small table to every executor's memory so the join happens locally with <strong>zero shuffle</strong> of the large table.`,
-        codeLang: "python",
-        code: `from pyspark.sql.functions import broadcast
-
-# Broadcast the small dim_wells table to avoid shuffling fact_telemetry
-enriched_df = fact_telemetry.join(
-    broadcast(dim_wells),
-    on="well_id",
-    how="left"
-)`
-      },
-      {
-        id: "q11",
-        category: "PySpark",
-        difficulty: "Senior",
-        question: "What is Data Skew in Spark, how do you spot it, and how do you fix it?",
-        answer: `<strong>Data Skew</strong> happens when a few keys (e.g., <code>well_id = NULL</code> or one hyper-active rig) hold a disproportionate amount of data, causing 199 tasks to finish in 2 seconds while 1 task runs for 40 minutes or crashes with OOM.<br><br>
-        <strong>How to spot it</strong>: In the Spark UI &rarr; Stages tab, look at Task Metrics (Max duration / Max shuffle read size is orders of magnitude larger than the Median).<br>
-        <strong>How to fix it</strong>:<br>
-        1. Enable <strong>AQE (Adaptive Query Execution)</strong>: <code>spark.sql.adaptive.skewJoin.enabled = true</code> (enabled by default in modern Databricks).<br>
-        2. Filter out or isolate <code>NULL</code> keys before joining.<br>
-        3. Use a <strong>Broadcast Join</strong> if one side is small.<br>
-        4. <strong>Salting</strong>: Append a random salt (0–N) to skewed keys to spread them across partitions.`
-      },
-      {
-        id: "q12",
-        category: "PySpark",
-        difficulty: "Senior",
-        question: "Why should you avoid Python UDFs in PySpark and what should you use instead?",
-        answer: `Spark runs on the <strong>JVM</strong>. A standard Python UDF forces Spark to serialize every row out of the JVM, send it to a separate Python worker process, execute row-by-row, and serialize it back—destroying performance and blinding the Catalyst Optimizer.<br><br>
-        <strong>Alternatives (in priority order)</strong>:<br>
-        1. Built-in <code>pyspark.sql.functions</code> (runs natively in JVM/Photon).<br>
-        2. Spark SQL expressions (<code>expr()</code>).<br>
-        3. <strong>Pandas UDFs (Vectorized UDFs)</strong> using Apache Arrow if custom Python libraries are strictly required.`
-      },
-
-      // ---------------- DATABRICKS & DELTA LAKE (5) ----------------
-      {
-        id: "q13",
-        category: "Databricks & Delta Lake",
-        difficulty: "Core",
-        question: "What is Delta Lake and how does it add ACID transactions to a Data Lake?",
-        answer: `Plain Data Lakes (Parquet/CSV on cloud storage) lack atomic writes—if a job fails halfway, you get corrupted partial files. <strong>Delta Lake</strong> is an open-source storage layer on top of Parquet that adds a <strong>Transaction Log (<code>_delta_log</code>)</strong> containing ordered JSON commit files and Parquet checkpoints.<br><br>
-        Using Optimistic Concurrency Control, readers always see a consistent snapshot of the table while writers atomically commit new Parquet files, providing full <strong>ACID transactions</strong>, time travel, and upserts.`
-      },
-      {
-        id: "q14",
-        category: "Databricks & Delta Lake",
-        difficulty: "Core",
-        question: "Explain the Medallion Architecture (Bronze, Silver, Gold) with an energy-tech example.",
-        answer: `&bull; <strong>Bronze (Raw)</strong>: Append-only, unmodified raw data ingested from sources (e.g., raw JSON drilling telemetry from Corva/rigs) + audit columns (<code>ingestion_ts</code>). Acts as an immutable replayable archive.<br>
-        &bull; <strong>Silver (Cleaned &amp; Conformed)</strong>: Filtered, deduplicated, type-cast, and joined data with quality checks applied (e.g., valid sensor readings linked to well metadata).<br>
-        &bull; <strong>Gold (Business-Ready)</strong>: Aggregated Star Schema tables tailored for BI dashboards, executives, or ML/AI models (e.g., <code>fact_daily_rig_efficiency</code>).`
-      },
-      {
-        id: "q15",
-        category: "Databricks & Delta Lake",
-        difficulty: "Senior",
-        question: "How do MERGE (Upsert), Time Travel, OPTIMIZE, and VACUUM work in Delta Lake?",
-        answer: `&bull; <strong>MERGE</strong>: Atomically performs inserts, updates, and deletes in one statement (ideal for SCDs and idempotent pipelines).<br>
-        &bull; <strong>Time Travel</strong>: Query or restore historical versions of a table via version number or timestamp.<br>
-        &bull; <strong>OPTIMIZE</strong>: Compacts many small Parquet files into larger, read-efficient files (solving the "small file problem"), optionally co-locating data with <code>ZORDER BY</code> or <strong>Liquid Clustering</strong>.<br>
-        &bull; <strong>VACUUM</strong>: Permanently deletes unreferenced old Parquet files older than the retention threshold (default 7 days) to save storage costs.`,
-        codeLang: "sql",
-        code: `-- 1. Upsert (MERGE)
-MERGE INTO silver_wells AS target
-USING staging_wells AS src
-ON target.well_id = src.well_id
-WHEN MATCHED THEN UPDATE SET *
-WHEN NOT MATCHED THEN INSERT *;
-
--- 2. Time Travel
-SELECT * FROM silver_wells VERSION AS OF 12;
-
--- 3. Maintenance
-OPTIMIZE silver_wells ZORDER BY (rig_id, event_date);
-VACUUM silver_wells RETAIN 168 HOURS;`
-      },
-      {
-        id: "q16",
-        category: "Databricks & Delta Lake",
-        difficulty: "Core",
-        question: "Schema Enforcement vs. Schema Evolution in Delta Lake — when do you use each?",
-        answer: `&bull; <strong>Schema Enforcement (Default)</strong>: Rejects writes whose columns or data types don't match the target table, preventing silent data corruption.<br>
-        &bull; <strong>Schema Evolution (<code>mergeSchema = true</code>)</strong>: Automatically adds new columns from incoming data to the target table.<br><br>
-        <strong>Best Practice</strong>: Allow controlled Schema Evolution in <strong>Bronze</strong> (to absorb upstream API/sensor additions without breaking ingestion), but enforce strict <strong>Schema Enforcement</strong> in <strong>Silver/Gold</strong> so downstream BI dashboards and ML models never break unexpectedly.`
-      },
-      {
-        id: "q17",
-        category: "Databricks & Delta Lake",
-        difficulty: "Senior",
-        question: "How do you design, schedule, and debug Databricks Workflows (Jobs) in production?",
-        answer: `&bull; <strong>Compute</strong>: Always use ephemeral <strong>Job Clusters</strong> (or Serverless) instead of All-Purpose clusters to cut compute costs by 50%+.<br>
-        &bull; <strong>DAG Design</strong>: Break pipelines into modular tasks (Bronze &rarr; Silver &rarr; Quality Check &rarr; Gold) with clear dependencies.<br>
-        &bull; <strong>Reliability</strong>: Configure automatic retries with backoff, timeout thresholds, and failure notifications (email/Slack/Teams).<br>
-        &bull; <strong>Debugging</strong>: Inspect task run history, Spark UI (stages/executors), driver logs, and use parameterized widgets so failed dates can be cleanly backfilled.`
-      },
-
-      // ---------------- DATA MODELING & QUALITY (4) ----------------
-      {
-        id: "q18",
-        category: "Data Modeling & Quality",
-        difficulty: "Core",
-        question: "OLTP vs. OLAP — why don't we run heavy analytics directly on transactional application databases?",
-        answer: `&bull; <strong>OLTP (Online Transaction Processing)</strong>: Powers live apps (like Corva). Row-oriented, highly normalized (3NF), optimized for thousands of fast, concurrent single-row inserts/updates.<br>
-        &bull; <strong>OLAP (Online Analytical Processing)</strong>: Powers analytics/BI (like Databricks/Delta). Columnar storage, denormalized (Star Schema), optimized for scanning millions of rows and aggregating metrics.<br><br>
-        Running heavy analytical scans on an OLTP database locks tables, exhausts CPU/I/O, and degrades performance for live app users.`
-      },
-      {
-        id: "q19",
-        category: "Data Modeling & Quality",
-        difficulty: "Core",
-        question: "Explain Star Schema vs. Snowflake Schema, and Fact vs. Dimension tables.",
-        answer: `&bull; <strong>Fact Tables</strong>: Store quantitative, measurable events/metrics (e.g., <code>rop</code>, <code>torque</code>, <code>fuel_used</code>) plus foreign keys to dimensions. Usually very tall (millions/billions of rows).<br>
-        &bull; <strong>Dimension Tables</strong>: Store descriptive context ("who, what, where, when" — e.g., <code>dim_well</code>, <code>dim_rig</code>, <code>dim_date</code>). Usually wide with fewer rows.<br><br>
-        &bull; <strong>Star Schema</strong>: Denormalized dimensions directly connected to the Fact table. Fewer joins &rarr; <strong>faster queries &amp; simpler BI</strong> (preferred in modern Lakehouses).<br>
-        &bull; <strong>Snowflake Schema</strong>: Dimensions are normalized into sub-dimensions (e.g., <code>dim_well</code> &rarr; <code>dim_field</code> &rarr; <code>dim_basin</code>). Saves storage but requires more joins.`
-      },
-      {
-        id: "q20",
-        category: "Data Modeling & Quality",
-        difficulty: "Senior",
-        question: "Explain Slowly Changing Dimensions (SCD Type 1 vs. Type 2) and how to implement SCD Type 2 in Delta Lake.",
-        answer: `&bull; <strong>SCD Type 1 (Overwrite)</strong>: Overwrites the old attribute with the new value. No history is kept (good for fixing typos).<br>
-        &bull; <strong>SCD Type 2 (Full History)</strong>: Tracks historical changes by keeping the old row closed and inserting a new active row. Uses a <strong>surrogate key</strong>, <code>effective_start_date</code>, <code>effective_end_date</code>, and <code>is_current</code> flag.<br><br>
-        <strong>Delta Lake Implementation</strong>: Use a <code>MERGE</code> statement where matched active records with changed attributes have <code>is_current = false</code> and <code>effective_end_date = current_timestamp()</code> updated, while the new version is inserted with <code>is_current = true</code>.`
-      },
-      {
-        id: "q21",
-        category: "Data Modeling & Quality",
-        difficulty: "Senior",
-        question: "How do you build data quality checks and 'AI-ready data foundations' into a pipeline?",
-        answer: `<strong>Data Quality Checks</strong> (automated between Bronze &rarr; Silver &rarr; Gold):<br>
-        &bull; <strong>Completeness &amp; Validity</strong>: Null checks on primary keys, range checks (e.g., <code>depth_ft &gt;= 0</code>), schema enforcement.<br>
-        &bull; <strong>Uniqueness &amp; Reconciliation</strong>: Duplicate detection and source-to-target row-count/sum checks.<br>
-        &bull; <strong>Quarantine Pattern</strong>: Route bad records to a dead-letter/quarantine table with error reasons instead of silently dropping them or crashing the entire batch.<br><br>
-        <strong>AI-Ready Data Foundations</strong>: Clean, deduplicated Gold tables with clear <strong>data lineage</strong>, <strong>Unity Catalog</strong> access governance, documented business definitions, and consistent feature freshness so ML/AI models train on trustworthy data.`
-      },
-
-      // ---------------- SWE-TO-DE & BEHAVIORAL (3) ----------------
-      {
-        id: "q22",
-        category: "SWE-to-DE & Behavioral",
-        difficulty: "Senior",
-        question: "\"You come from a software dev background (Corva apps) with limited PySpark/Databricks experience. Why should we hire you for a Senior Data Engineer role?\"",
-        answer: `<strong>Recommended 3-Part Framing</strong>:<br>
-        1. <strong>Modern Data Engineering IS Software Engineering</strong>: "I already bring production engineering discipline—modular code, OOP, Git/PR reviews, Agile delivery, and AI-assisted development with GitHub Copilot. Writing maintainable, testable pipelines is second nature to me."<br>
-        2. <strong>Baker Hughes Domain Advantage</strong>: "Building apps on Corva means I already understand Baker Hughes' energy-tech domain, how operational data is generated, and what internal stakeholders care about—cutting onboarding time dramatically."<br>
-        3. <strong>Proven Fast Ramp</strong>: "To prepare for this transition, I've already built an end-to-end Bronze &rarr; Silver &rarr; Gold Delta Lake pipeline in Databricks Free Edition using PySpark and SQL, and I'm excited to deepen that expertise on production workloads."`
-      },
-      {
-        id: "q23",
-        category: "SWE-to-DE & Behavioral",
-        difficulty: "Senior",
-        question: "How do you handle technical criticism or disagreements on data architecture choices?",
-        answer: `<em>(Directly tied to the JD: "Explain the thinking behind design choices and approach technical criticism and suggestions with humility")</em><br><br>
-        &bull; <strong>Separate Ego from Design</strong>: Treat architecture reviews as a shared goal to build the most reliable, cost-effective pipeline—not a personal critique.<br>
-        &bull; <strong>Lead with Trade-offs</strong>: Clearly articulate the 'why' behind your proposal (latency, cost, maintainability, schema flexibility).<br>
-        &bull; <strong>Listen &amp; Validate with Data</strong>: Ask clarifying questions about the reviewer's concerns. If there's a debate (e.g., partitioning strategy or join approach), propose a quick benchmark in Databricks so data—not opinions—decides.`
-      },
-      {
-        id: "q24",
-        category: "SWE-to-DE & Behavioral",
-        difficulty: "Senior",
-        question: "How would you design an analytics pipeline for an operational app like Corva?",
-        answer: `Walk through an end-to-end Lakehouse architecture:<br>
-        1. <strong>Ingestion (Bronze)</strong>: Stream or batch-land raw JSON telemetry/app events into cloud storage (Azure ADLS) and ingest via Databricks Auto Loader into a raw Bronze Delta table.<br>
-        2. <strong>Transformation &amp; Quality (Silver)</strong>: Flatten nested JSON in PySpark, deduplicate sensor events, enforce schema, quarantine malformed payloads, and upsert via Delta <code>MERGE</code>.<br>
-        3. <strong>Serving (Gold)</strong>: Model into a Star Schema (<code>dim_well</code>, <code>dim_rig</code>, <code>fact_drilling_metrics</code>) optimized with Liquid Clustering/Z-Order for fast Power BI dashboards and AI/ML predictive maintenance models.<br>
-        4. <strong>Ops</strong>: Orchestrate via Databricks Workflows with monitoring, retries, and Unity Catalog governance.`
-      }
-    ];
-
-    const CHEATSHEETS = [
-      {
-        title: "1. Essential SQL Window Functions & Deduplication",
-        lang: "sql",
-        code: `-- Running total, previous row (LAG), and top-1 deduplication
-WITH ranked_telemetry AS (
-  SELECT
-    well_id,
-    event_date,
-    drilled_ft,
-    SUM(drilled_ft) OVER (
-      PARTITION BY well_id ORDER BY event_date
-      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-    ) AS cumulative_depth_ft,
-    LAG(drilled_ft) OVER (
-      PARTITION BY well_id ORDER BY event_date
-    ) AS prev_day_ft,
-    ROW_NUMBER() OVER (
-      PARTITION BY well_id, event_date ORDER BY updated_at DESC
-    ) AS rn
-  FROM silver_drilling_daily
-)
-SELECT well_id, event_date, drilled_ft, cumulative_depth_ft, prev_day_ft
-FROM ranked_telemetry
-WHERE rn = 1;`
-      },
-      {
-        title: "2. Essential PySpark DataFrame Transformations & Broadcast Join",
-        lang: "python",
-        code: `from pyspark.sql import functions as F
-from pyspark.sql.window import Window
-
-# Read, filter, transform, and deduplicate
-win_spec = Window.partitionBy("well_id", "sensor_id").orderBy(F.col("event_ts").desc())
-
-clean_df = (
-    spark.read.table("bronze_telemetry")
-    .filter(F.col("well_id").isNotNull() & (F.col("rop") >= 0))
-    .withColumn("event_date", F.to_date("event_ts"))
-    .withColumn("rn", F.row_number().over(win_spec))
-    .filter(F.col("rn") == 1)
-    .drop("rn")
-)
-
-# Broadcast join with small dimension table (avoids shuffle)
-dim_wells = spark.read.table("silver_dim_wells")
-enriched_df = clean_df.join(F.broadcast(dim_wells), on="well_id", how="left")
-
-# Aggregate for Gold layer
-gold_df = enriched_df.groupBy("rig_name", "event_date").agg(
-    F.round(F.avg("rop"), 2).alias("avg_rop"),
-    F.max("torque").alias("max_torque"),
-    F.count("*").alias("reading_count")
-)`
-      },
-      {
-        title: "3. Essential Delta Lake Commands (MERGE, Time Travel, OPTIMIZE, VACUUM)",
-        lang: "sql",
-        code: `-- Idempotent Upsert (MERGE)
-MERGE INTO silver_drilling_daily AS t
-USING staging_drilling_daily AS s
-ON t.well_id = s.well_id AND t.event_date = s.event_date
-WHEN MATCHED AND s.updated_at > t.updated_at THEN
-  UPDATE SET t.drilled_ft = s.drilled_ft, t.updated_at = s.updated_at
-WHEN NOT MATCHED THEN
-  INSERT *;
-
--- Inspect table commit history & Time Travel
-DESCRIBE HISTORY silver_drilling_daily;
-SELECT * FROM silver_drilling_daily VERSION AS OF 5;
-RESTORE TABLE silver_drilling_daily TO VERSION AS OF 5;
-
--- File compaction & cleanup
-OPTIMIZE silver_drilling_daily ZORDER BY (well_id, event_date);
-VACUUM silver_drilling_daily RETAIN 168 HOURS;`
-      }
-    ];
-
-    // =========================================================================
-    // 2. STATE MANAGEMENT (localStorage)
-    // =========================================================================
-    const STORAGE_KEY_ROADMAP = "bh_sde_roadmap_v1";
-    const STORAGE_KEY_QUESTIONS = "bh_sde_questions_v1";
-    const STORAGE_KEY_THEME = "bh_sde_theme_v1";
-
-    let completedTasks = new Set();
-    let masteredQuestions = new Set();
-    let activeTab = "overview";
-    let activeResourcePlatform = "All";
-    let activeQuestionCategory = "All";
-
-    function loadState() {
+    function setupDynamicManifest() {
       try {
-        const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY_ROADMAP) || "[]");
-        const savedQs = JSON.parse(localStorage.getItem(STORAGE_KEY_QUESTIONS) || "[]");
-        completedTasks = new Set(Array.isArray(savedTasks) ? savedTasks : []);
-        masteredQuestions = new Set(Array.isArray(savedQs) ? savedQs : []);
+        const icon192 = createAppIconDataUri(192);
+        const icon512 = createAppIconDataUri(512);
+        const manifest = {
+          name: "Shwetha's DE Prep Hub",
+          short_name: "DE Prep Hub",
+          description: "SWE to Senior Data Engineer prep hub for Baker Hughes (Req R166614).",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#006B54",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
 
-        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
-        if (savedTheme === "dark") {
-          document.documentElement.classList.add("dark");
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "manifest";
+          document.head.appendChild(link);
         }
-        updateThemeIcons();
-      } catch (e) {
-        console.error("Error loading localStorage state:", e);
-      }
-    }
+        link.href = manifestUrl;
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY_ROADMAP, JSON.stringify([...completedTasks]));
-        localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify([...masteredQuestions]));
-      } catch (e) {
-        console.error("Error saving localStorage state:", e);
-      }
-    }
-
-    // =========================================================================
-    // 3. UI UTILITIES (Toast, Clipboard, Theme, Tabs)
-    // =========================================================================
-    function showToast(message) {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      toast.className = "pointer-events-auto bg-slate-900 dark:bg-bh-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 dark:border-bh-500 transition-all duration-300 opacity-0 translate-y-2";
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove("opacity-0", "translate-y-2");
-      });
-
-      setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
-        setTimeout(() => toast.remove(), 300);
-      }, 2200);
-    }
-
-    function copyTextToClipboard(text) {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        showToast("Copied code to clipboard!");
+        // Also set apple-touch-icon
+        let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleIcon) {
+          appleIcon = document.createElement("link");
+          appleIcon.rel = "apple-touch-icon";
+          document.head.appendChild(appleIcon);
+        }
+        appleIcon.href = icon192;
       } catch (err) {
-        showToast("Unable to copy automatically.");
+        console.warn("Dynamic manifest setup skipped:", err);
       }
     }
 
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle("dark");
+    function registerMinimalServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
       try {
-        localStorage.setItem(STORAGE_KEY_THEME, isDark ? "dark" : "light");
-      } catch (e) {}
-      updateThemeIcons();
+        const swCode = `
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(fetch(event.request));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {
+          // Gracefully ignore in sandboxed/preview iframes or file:// contexts
+        });
+      } catch (err) {
+        // Gracefully ignore if blocked by environment
+      }
     }
 
-    function updateThemeIcons() {
-      const isDark = document.documentElement.classList.contains("dark");
-      document.querySelectorAll(".theme-icon").forEach(el => {
-        el.textContent = isDark ? "☀️" : "🌙";
-      });
+    function hideInstallUI() {
+      const banner = document.getElementById("pwa-install-banner");
+      const headerBtn = document.getElementById("pwa-header-install-btn");
+      if (banner) banner.classList.add("hidden");
+      if (headerBtn) headerBtn.classList.add("hidden");
     }
 
-    function switchTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("hidden", panel.id !== `tab-${tabId}`);
-      });
+    function openManualInstallModal() {
+      const modal = document.getElementById("pwa-manual-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
-        if (isActive) {
-          btn.className = "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 border-bh-600 dark:border-bh-400 text-bh-700 dark:text-bh-300 bg-bh-50/50 dark:bg-bh-900/20 rounded-t-lg transition-colors";
-        } else {
-          btn.className = "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 rounded-t-lg transition-colors";
+    function closeManualInstallModal() {
+      const modal = document.getElementById("pwa-manual-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === "accepted") {
+            hideInstallUI();
+            showToast("Installing DE Prep Hub...");
+          }
+        } catch (err) {
+          openManualInstallModal();
+        } finally {
+          deferredInstallPrompt = null;
         }
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        openManualInstallModal();
+      }
     }
 
-    // =========================================================================
-    // 4. PROGRESS & OVERVIEW RENDERING
-    // =========================================================================
-    function updateAllProgress() {
-      const totalTasks = ROADMAP_WEEKS.reduce((sum, w) => sum + w.tasks.length, 0);
-      const totalQs = INTERVIEW_QUESTIONS.length;
-      const doneTasks = completedTasks.size;
-      const doneQs = masteredQuestions.size;
+    function initPwa() {
+      setupDynamicManifest();
+      registerMinimalServiceWorker();
 
-      const totalItems = totalTasks + totalQs;
-      const overallPct = totalItems > 0 ? Math.round(((doneTasks + doneQs) / totalItems) * 100) : 0;
+      const banner = document.getElementById("pwa-install-banner");
+      const bannerInstallBtn = document.getElementById("pwa-banner-install-btn");
+      const bannerDismissBtn = document.getElementById("pwa-banner-dismiss-btn");
+      const headerInstallBtn = document.getElementById("pwa-header-install-btn");
+      const modalCloseX = document.getElementById("pwa-modal-close-x");
+      const modalCloseBtn = document.getElementById("pwa-modal-close-btn");
+      const modal = document.getElementById("pwa-manual-modal");
 
-      document.getElementById("overall-progress-text").textContent = `${overallPct}%`;
-      document.getElementById("overall-progress-bar").style.width = `${overallPct}%`;
-
-      document.getElementById("overview-roadmap-stat").textContent = `${doneTasks} / ${totalTasks}`;
-      document.getElementById("overview-questions-stat").textContent = `${doneQs} / ${totalQs}`;
-
-      renderSkillGaps();
-    }
-
-    function renderSkillGaps() {
-      const container = document.getElementById("skill-gaps-grid");
-      const allTasks = ROADMAP_WEEKS.flatMap(w => w.tasks);
-
-      container.innerHTML = SKILL_GAPS.map(gap => {
-        const relatedTasks = allTasks.filter(t => t.skill === gap.id);
-        const relatedQs = INTERVIEW_QUESTIONS.filter(q => q.category === gap.questionCategory);
-
-        const doneCount =
-          relatedTasks.filter(t => completedTasks.has(t.id)).length +
-          relatedQs.filter(q => masteredQuestions.has(q.id)).length;
-        const totalCount = relatedTasks.length + relatedQs.length;
-        const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <h4 class="font-bold text-sm text-slate-900 dark:text-white">${gap.title}</h4>
-                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${pct === 100 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300'}">${pct}%</span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">${gap.desc}</p>
-            </div>
-            <div>
-              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-bh-600 dark:bg-bh-400 rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 font-medium">
-                <span>${doneCount} of ${totalCount} items complete</span>
-                <button onclick="jumpToCategory('${gap.questionCategory}')" class="text-bh-600 dark:text-bh-400 hover:underline font-semibold">Practice Qs &rarr;</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function jumpToCategory(cat) {
-      activeQuestionCategory = cat;
-      switchTab("questions");
-      renderQuestionFilters();
-      renderQuestions();
-    }
-
-    // =========================================================================
-    // 5. ROADMAP RENDERING
-    // =========================================================================
-    function renderRoadmap() {
-      const container = document.getElementById("roadmap-container");
-      container.innerHTML = ROADMAP_WEEKS.map(weekObj => {
-        const doneInWeek = weekObj.tasks.filter(t => completedTasks.has(t.id)).length;
-        const pct = Math.round((doneInWeek / weekObj.tasks.length) * 100);
-
-        const tasksHtml = weekObj.tasks.map(task => {
-          const isChecked = completedTasks.has(task.id);
-          return `
-            <label class="flex items-start gap-3 p-3 rounded-xl border ${isChecked ? 'bg-bh-50/60 dark:bg-bh-950/30 border-bh-200 dark:border-bh-800/60' : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800'} cursor-pointer hover:border-bh-400 transition">
-              <input type="checkbox" data-task-id="${task.id}" ${isChecked ? "checked" : ""} class="roadmap-checkbox mt-0.5 w-4 h-4 rounded text-bh-600 focus:ring-bh-600 cursor-pointer shrink-0" />
-              <span class="text-sm leading-snug ${isChecked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
-                ${task.text}
-              </span>
-            </label>
-          `;
-        }).join("");
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col">
-            <div class="flex items-start justify-between gap-3 mb-3">
-              <div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">${weekObj.title}</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${weekObj.subtitle}</p>
-              </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-bh-700 dark:text-bh-400 shrink-0">
-                ${doneInWeek}/${weekObj.tasks.length}
-              </span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
-              <div class="h-full bg-bh-600 dark:bg-bh-400 rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
-            </div>
-            <div class="space-y-2.5 flex-1">
-              ${tasksHtml}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".roadmap-checkbox").forEach(cb => {
-        cb.addEventListener("change", (e) => {
-          const id = e.target.dataset.taskId;
-          if (e.target.checked) {
-            completedTasks.add(id);
-          } else {
-            completedTasks.delete(id);
+      // Hide banner if user previously dismissed it or app is already running standalone
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        hideInstallUI();
+      } else {
+        try {
+          if (localStorage.getItem(STORAGE_KEY_PWA_DISMISSED) === "true" && banner) {
+            banner.classList.add("hidden");
           }
-          saveState();
-          renderRoadmap();
-          updateAllProgress();
-        });
-      });
-    }
-
-    // =========================================================================
-    // 6. RESOURCE HUB RENDERING
-    // =========================================================================
-    const PLATFORMS = ["All", "YouTube", "Udemy", "Coursera", "Practice & Labs"];
-
-    function renderResourceFilters() {
-      const container = document.getElementById("resource-filters");
-      container.innerHTML = PLATFORMS.map(p => {
-        const isActive = activeResourcePlatform === p;
-        return `
-          <button data-platform="${p}" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-            isActive
-              ? "bg-bh-600 text-white shadow-sm"
-              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-bh-500"
-          }">
-            ${p}
-          </button>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".res-filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeResourcePlatform = btn.dataset.platform;
-          renderResourceFilters();
-          renderResources();
-        });
-      });
-    }
-
-    function renderResources() {
-      const query = (document.getElementById("resource-search").value || "").toLowerCase().trim();
-      const container = document.getElementById("resources-grid");
-
-      const filtered = RESOURCES.filter(r => {
-        const matchesPlatform = activeResourcePlatform === "All" || r.platform === activeResourcePlatform;
-        const matchesQuery = !query ||
-          r.title.toLowerCase().includes(query) ||
-          r.author.toLowerCase().includes(query) ||
-          r.desc.toLowerCase().includes(query) ||
-          r.topics.some(t => t.toLowerCase().includes(query));
-        return matchesPlatform && matchesQuery;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 dark:text-slate-400 text-sm">No resources match your filter. Try clearing the search.</div>`;
-        return;
+        } catch (e) {}
       }
 
-      container.innerHTML = filtered.map(r => {
-        const isFree = r.cost.toLowerCase().includes("free");
-        const platformBadgeColor =
-          r.platform === "YouTube" ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border-red-200 dark:border-red-800/60" :
-          r.platform === "Udemy" ? "bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border-purple-200 dark:border-purple-800/60" :
-          r.platform === "Coursera" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200 dark:border-blue-800/60" :
-          "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800/60";
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (banner && !isStandalone) banner.classList.remove("hidden");
+        if (headerInstallBtn && !isStandalone) headerInstallBtn.classList.remove("hidden");
+      });
 
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md hover:border-bh-400 dark:hover:border-bh-600 transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${platformBadgeColor}">${r.platform}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isFree ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${r.cost}</span>
-              </div>
-              <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-snug mb-1">${r.title}</h3>
-              <p class="text-xs font-medium text-slate-400 dark:text-slate-500 mb-2.5">By ${r.author}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${r.desc}</p>
-            </div>
-            <div>
-              <div class="flex flex-wrap gap-1.5 mb-4">
-                ${r.topics.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium">${t}</span>`).join("")}
-              </div>
-              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 dark:bg-bh-600 hover:bg-bh-600 dark:hover:bg-bh-500 text-white text-xs font-semibold transition">
-                Open Resource &nearr;
-              </a>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        hideInstallUI();
+        showToast("DE Prep Hub installed successfully!");
+      });
 
-    // =========================================================================
-    // 7. INTERVIEW QUESTION BANK RENDERING
-    // =========================================================================
-    const Q_CATEGORIES = [
-      "All",
-      "Advanced SQL",
-      "Python for DE",
-      "PySpark",
-      "Databricks & Delta Lake",
-      "Data Modeling & Quality",
-      "SWE-to-DE & Behavioral"
-    ];
+      if (bannerInstallBtn) bannerInstallBtn.addEventListener("click", triggerPwaInstall);
+      if (headerInstallBtn) headerInstallBtn.addEventListener("click", triggerPwaInstall);
 
-    function renderQuestionFilters() {
-      const container = document.getElementById("question-filters");
-      container.innerHTML = Q_CATEGORIES.map(cat => {
-        const isActive = activeQuestionCategory === cat;
-        return `
-          <button data-qcat="${cat}" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-            isActive
-              ? "bg-bh-600 text-white shadow-sm"
-              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-bh-500"
-          }">
-            ${cat}
-          </button>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".q-filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeQuestionCategory = btn.dataset.qcat;
-          renderQuestionFilters();
-          renderQuestions();
+      if (bannerDismissBtn) {
+        bannerDismissBtn.addEventListener("click", () => {
+          if (banner) banner.classList.add("hidden");
+          try {
+            localStorage.setItem(STORAGE_KEY_PWA_DISMISSED, "true");
+          } catch (e) {}
         });
-      });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function renderQuestions() {
-      const query = (document.getElementById("question-search").value || "").toLowerCase().trim();
-      const hideMastered = document.getElementById("hide-mastered-toggle").checked;
-      const container = document.getElementById("questions-list");
-
-      const filtered = INTERVIEW_QUESTIONS.filter(q => {
-        const matchesCat = activeQuestionCategory === "All" || q.category === activeQuestionCategory;
-        const matchesMastered = !hideMastered || !masteredQuestions.has(q.id);
-        const matchesQuery = !query ||
-          q.question.toLowerCase().includes(query) ||
-          q.answer.toLowerCase().includes(query) ||
-          q.category.toLowerCase().includes(query);
-        return matchesCat && matchesMastered && matchesQuery;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">No questions match your current filters.</div>`;
-        return;
       }
 
-      container.innerHTML = filtered.map((q, idx) => {
-        const isMastered = masteredQuestions.has(q.id);
-        const diffBadge = q.difficulty === "Senior"
-          ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-          : "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300";
-
-        const codeBlockHtml = q.code ? `
-          <div class="mt-4 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-            <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800">
-              <span class="text-[11px] font-mono uppercase text-slate-400">${q.codeLang || "code"}</span>
-              <button data-copy-q="${q.id}" class="copy-q-btn text-[11px] font-semibold text-bh-300 hover:text-white transition">Copy Code</button>
-            </div>
-            <pre class="p-4 text-xs text-slate-200 overflow-x-auto leading-relaxed"><code>${escapeHtml(q.code)}</code></pre>
-          </div>
-        ` : "";
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isMastered ? 'border-emerald-300 dark:border-emerald-800/70' : 'border-slate-200 dark:border-slate-800'} shadow-sm overflow-hidden transition">
-            <button data-accordion="${q.id}" class="accordion-trigger w-full text-left px-5 py-4 flex items-start justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-bh-600 dark:text-bh-400">${q.category}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${diffBadge}">${q.difficulty}</span>
-                  ${isMastered ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">&#10003; Mastered</span>' : ''}
-                </div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${q.question}</h3>
-              </div>
-              <span class="accordion-chevron text-slate-400 text-lg font-bold transition-transform duration-200 shrink-0 mt-1">&#9662;</span>
-            </button>
-
-            <div id="body-${q.id}" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-              <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                ${q.answer}
-              </div>
-              ${codeBlockHtml}
-              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
-                <button data-master-id="${q.id}" class="master-btn px-4 py-2 rounded-xl text-xs font-semibold transition ${
-                  isMastered
-                    ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300"
-                    : "bg-bh-600 hover:bg-bh-700 text-white shadow-sm"
-                }">
-                  ${isMastered ? "&#10003; Marked as Mastered (Click to Undo)" : "Mark as Mastered"}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // Attach Accordion Listeners
-      container.querySelectorAll(".accordion-trigger").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.accordion;
-          const body = document.getElementById(`body-${id}`);
-          const chevron = btn.querySelector(".accordion-chevron");
-          const isHidden = body.classList.toggle("hidden");
-          chevron.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      if (modalCloseX) modalCloseX.addEventListener("click", closeManualInstallModal);
+      if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeManualInstallModal);
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeManualInstallModal();
         });
-      });
-
-      // Attach Mastered Listeners
-      container.querySelectorAll(".master-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.masterId;
-          if (masteredQuestions.has(id)) {
-            masteredQuestions.delete(id);
-            showToast("Removed from Mastered");
-          } else {
-            masteredQuestions.add(id);
-            showToast("Question marked as Mastered!");
-          }
-          saveState();
-          updateAllProgress();
-          renderQuestions();
-        });
-      });
-
-      // Attach Code Copy Listeners
-      container.querySelectorAll(".copy-q-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const qObj = INTERVIEW_QUESTIONS.find(q => q.id === btn.dataset.copyQ);
-          if (qObj && qObj.code) copyTextToClipboard(qObj.code);
-        });
-      });
+      }
     }
 
     // =========================================================================
-    // 8. CHEAT SHEETS RENDERING
-    // =========================================================================
-    function renderCheatSheets() {
-      const container = document.getElementById("cheatsheet-cards");
-      container.innerHTML = CHEATSHEETS.map((cs, i) => `
-        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-sm">
-          <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900 border-b border-slate-800">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2 py-0.5 rounded bg-bh-600/30 text-bh-300 font-mono text-[11px] font-bold uppercase">${cs.lang}</span>
-              <h4 class="text-sm font-bold text-white">${cs.title}</h4>
-            </div>
-            <button data-cs-idx="${i}" class="copy-cs-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-bh-600 text-white text-xs font-semibold transition">
-              Copy Snippet
-            </button>
-          </div>
-          <pre class="p-5 text-xs sm:text-sm text-slate-200 overflow-x-auto leading-relaxed"><code>${escapeHtml(cs.code)}</code></pre>
-        </div>
-      `).join("");
-
-      container.querySelectorAll(".copy-cs-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cs = CHEATSHEETS[Number(btn.dataset.csIdx)];
-          if (cs) copyTextToClipboard(cs.code);
-        });
-      });
-    }
-
-    // =========================================================================
-    // 9. INITIALIZATION & EVENT BINDING
+    // 10. INITIALIZATION & EVENT BINDING
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
+      initPwa();
 
       // Tab buttons
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1683,4 +817,3 @@ VACUUM silver_drilling_daily RETAIN 168 HOURS;`
   </script>
 </body>
 </html>
-```
