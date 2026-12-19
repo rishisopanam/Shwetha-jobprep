@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SWE to Senior Data Engineer — Baker Hughes Prep Hub</title>
 
-  <!-- PWA & Mobile App Meta Tags -->
-  <meta name="theme-color" content="#006B54" />
+  <!-- PWA & Mobile App Meta Tags (Production Vercel/GitHub Hosting) -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DE Prep Hub" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <meta name="description" content="Shwetha's all-in-one SWE to Senior Data Engineer prep hub for Baker Hughes (Req R166614)." />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -580,6 +583,33 @@
             <span>Tap <strong>&ldquo;Install&rdquo;</strong> to launch it like a native app.</span>
           </li>
         </ol>
+
+        <!-- Live PWA Deployment Status Diagnostic Box -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">PWA Deployment Status</span>
+            <button id="pwa-diag-refresh-btn" type="button" class="text-xs font-semibold text-bh-600 dark:text-bh-400 hover:underline">Recheck</button>
+          </div>
+          <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+            <li class="flex items-center justify-between">
+              <span>HTTPS / Localhost</span>
+              <span id="diag-https" class="font-mono font-semibold text-slate-400">Checking...</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>/manifest.json Reachable</span>
+              <span id="diag-manifest" class="font-mono font-semibold text-slate-400">Checking...</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>/sw.js Service Worker</span>
+              <span id="diag-sw" class="font-mono font-semibold text-slate-400">Checking...</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>Native Install Prompt</span>
+              <span id="diag-prompt" class="font-mono font-semibold text-slate-400">Checking...</span>
+            </li>
+          </ul>
+        </div>
+
         <div class="pt-2 flex justify-end">
           <button id="pwa-modal-close-btn" class="px-4 py-2 rounded-xl bg-bh-600 hover:bg-bh-700 text-white text-xs font-semibold transition shadow-sm">
             Got it
@@ -594,153 +624,27 @@
   <!-- ======================================================================= -->
   <script>
     // =========================================================================
-    // 9. PWA SETUP (MANIFEST, SERVICE WORKER, INSTALL PROMPT & FALLBACK)
+    // 0. EARLY PWA INSTALL PROMPT CAPTURE (TOP-LEVEL BEFORE DOMContentLoaded)
     // =========================================================================
-    let deferredInstallPrompt = null;
-    const STORAGE_KEY_PWA_DISMISSED = "bh_sde_pwa_dismissed_v1";
+    window.__deferredPrompt = null;
+    let deferredPrompt = null;
 
-    function createAppIconDataUri(size) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-        <rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="#006B54"/>
-        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="${Math.round(size * 0.36)}">BH</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      window.__deferredPrompt = e;
+      deferredPrompt = e;
 
-    function setupDynamicManifest() {
-      try {
-        const icon192 = createAppIconDataUri(192);
-        const icon512 = createAppIconDataUri(512);
-        const manifest = {
-          name: "Shwetha's DE Prep Hub",
-          short_name: "DE Prep Hub",
-          description: "SWE to Senior Data Engineer prep hub for Baker Hughes (Req R166614).",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#f8fafc",
-          theme_color: "#006B54",
-          icons: [
-            { src: icon192, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-            { src: icon512, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const manifestUrl = URL.createObjectURL(blob);
-
-        let link = document.querySelector('link[rel="manifest"]');
-        if (!link) {
-          link = document.createElement("link");
-          link.rel = "manifest";
-          document.head.appendChild(link);
-        }
-        link.href = manifestUrl;
-
-        // Also set apple-touch-icon
-        let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-        if (!appleIcon) {
-          appleIcon = document.createElement("link");
-          appleIcon.rel = "apple-touch-icon";
-          document.head.appendChild(appleIcon);
-        }
-        appleIcon.href = icon192;
-      } catch (err) {
-        console.warn("Dynamic manifest setup skipped:", err);
-      }
-    }
-
-    function registerMinimalServiceWorker() {
-      if (!("serviceWorker" in navigator)) return;
-      try {
-        const swCode = `
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (event) => {
-            event.respondWith(fetch(event.request));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {
-          // Gracefully ignore in sandboxed/preview iframes or file:// contexts
-        });
-      } catch (err) {
-        // Gracefully ignore if blocked by environment
-      }
-    }
-
-    function hideInstallUI() {
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       const banner = document.getElementById("pwa-install-banner");
       const headerBtn = document.getElementById("pwa-header-install-btn");
-      if (banner) banner.classList.add("hidden");
-      if (headerBtn) headerBtn.classList.add("hidden");
-    }
-
-    function openManualInstallModal() {
-      const modal = document.getElementById("pwa-manual-modal");
-      if (modal) modal.classList.remove("hidden");
-    }
-
-    function closeManualInstallModal() {
-      const modal = document.getElementById("pwa-manual-modal");
-      if (modal) modal.classList.add("hidden");
-    }
-
-    async function triggerPwaInstall() {
-      if (deferredInstallPrompt) {
-        try {
-          deferredInstallPrompt.prompt();
-          const { outcome } = await deferredInstallPrompt.userChoice;
-          if (outcome === "accepted") {
-            hideInstallUI();
-            showToast("Installing DE Prep Hub...");
-          }
-        } catch (err) {
-          openManualInstallModal();
-        } finally {
-          deferredInstallPrompt = null;
-        }
-      } else {
-        openManualInstallModal();
+      if (!isStandalone) {
+        if (banner) banner.classList.remove("hidden");
+        if (headerBtn) headerBtn.classList.remove("hidden");
       }
-    }
-
-    function initPwa() {
-      setupDynamicManifest();
-      registerMinimalServiceWorker();
-
-      const banner = document.getElementById("pwa-install-banner");
-      const bannerInstallBtn = document.getElementById("pwa-banner-install-btn");
-      const bannerDismissBtn = document.getElementById("pwa-banner-dismiss-btn");
-      const headerInstallBtn = document.getElementById("pwa-header-install-btn");
-      const modalCloseX = document.getElementById("pwa-modal-close-x");
-      const modalCloseBtn = document.getElementById("pwa-modal-close-btn");
-      const modal = document.getElementById("pwa-manual-modal");
-
-      // Hide banner if user previously dismissed it or app is already running standalone
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        hideInstallUI();
-      } else {
-        try {
-          if (localStorage.getItem(STORAGE_KEY_PWA_DISMISSED) === "true" && banner) {
-            banner.classList.add("hidden");
-          }
-        } catch (e) {}
-      }
-
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if (banner && !isStandalone) banner.classList.remove("hidden");
-        if (headerInstallBtn && !isStandalone) headerInstallBtn.classList.remove("hidden");
-      });
+    });
 
       window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
+        deferredPrompt = null;
         hideInstallUI();
         showToast("DE Prep Hub installed successfully!");
       });
@@ -767,7 +671,164 @@
     }
 
     // =========================================================================
-    // 10. INITIALIZATION & EVENT BINDING
+    // 9. PWA SETUP (PRODUCTION SERVICE WORKER, INSTALL PROMPT & DIAGNOSTICS)
+    // =========================================================================
+    const STORAGE_KEY_PWA_DISMISSED = "bh_sde_pwa_dismissed_v1";
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("/sw.js", { scope: "/" })
+          .then((reg) => {
+            console.info("PWA Service Worker registered with scope:", reg.scope);
+          })
+          .catch((err) => {
+            console.warn("PWA Service Worker registration skipped:", err);
+          });
+      });
+    }
+
+    function hideInstallUI() {
+      const banner = document.getElementById("pwa-install-banner");
+      const headerBtn = document.getElementById("pwa-header-install-btn");
+      if (banner) banner.classList.add("hidden");
+      if (headerBtn) headerBtn.classList.add("hidden");
+    }
+
+    function setDiagStatus(elementId, ok, label) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = (ok ? "● " : "● ") + label;
+      el.className = ok
+        ? "font-mono font-semibold text-emerald-600 dark:text-emerald-400"
+        : "font-mono font-semibold text-rose-600 dark:text-rose-400";
+    }
+
+    async function runPwaDiagnostics() {
+      // 1. HTTPS / Localhost check
+      const isSecure =
+        window.location.protocol === "https:" ||
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1";
+      setDiagStatus("diag-https", isSecure, isSecure ? "OK" : "Not HTTPS");
+
+      // 2. /manifest.json check
+      try {
+        const res = await fetch("/manifest.json", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          const valid = Boolean(json && (json.name || json.short_name));
+          setDiagStatus("diag-manifest", valid, valid ? "200 OK" : "Invalid JSON");
+        } else {
+          setDiagStatus("diag-manifest", false, "HTTP " + res.status);
+        }
+      } catch (e) {
+        setDiagStatus("diag-manifest", false, "Unreachable");
+      }
+
+      // 3. /sw.js Service Worker check
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration("/");
+          const active = Boolean(reg && (reg.active || reg.installing || reg.waiting));
+          setDiagStatus("diag-sw", active, active ? "Registered" : "Not Registered");
+        } else {
+          setDiagStatus("diag-sw", false, "Unsupported");
+        }
+      } catch (e) {
+        setDiagStatus("diag-sw", false, "Blocked");
+      }
+
+      // 4. Native Install Prompt check
+      const hasPrompt = Boolean(deferredPrompt || window.__deferredPrompt);
+      setDiagStatus("diag-prompt", hasPrompt, hasPrompt ? "Ready" : "Waiting / Manual");
+    }
+
+    function openManualInstallModal() {
+      const modal = document.getElementById("pwa-manual-modal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        runPwaDiagnostics();
+      }
+    }
+
+    function closeManualInstallModal() {
+      const modal = document.getElementById("pwa-manual-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function triggerPwaInstall() {
+      const promptEvent = deferredPrompt || window.__deferredPrompt;
+      if (promptEvent) {
+        try {
+          promptEvent.prompt();
+          const { outcome } = await promptEvent.userChoice;
+          if (outcome === "accepted") {
+            hideInstallUI();
+            showToast("Installing DE Prep Hub...");
+          }
+        } catch (err) {
+          openManualInstallModal();
+        } finally {
+          deferredPrompt = null;
+          window.__deferredPrompt = null;
+        }
+      } else {
+        openManualInstallModal();
+      }
+    }
+
+    function initPwa() {
+      const banner = document.getElementById("pwa-install-banner");
+      const bannerInstallBtn = document.getElementById("pwa-banner-install-btn");
+      const bannerDismissBtn = document.getElementById("pwa-banner-dismiss-btn");
+      const headerInstallBtn = document.getElementById("pwa-header-install-btn");
+      const modalCloseX = document.getElementById("pwa-modal-close-x");
+      const modalCloseBtn = document.getElementById("pwa-modal-close-btn");
+      const modal = document.getElementById("pwa-manual-modal");
+      const diagRefreshBtn = document.getElementById("pwa-diag-refresh-btn");
+
+      // Hide install UI if already running in standalone mode
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        hideInstallUI();
+      } else {
+        try {
+          if (localStorage.getItem(STORAGE_KEY_PWA_DISMISSED) === "true" && banner) {
+            banner.classList.add("hidden");
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        window.__deferredPrompt = null;
+        hideInstallUI();
+        showToast("DE Prep Hub installed successfully!");
+      });
+
+      if (bannerInstallBtn) bannerInstallBtn.addEventListener("click", triggerPwaInstall);
+      if (headerInstallBtn) headerInstallBtn.addEventListener("click", triggerPwaInstall);
+      if (diagRefreshBtn) diagRefreshBtn.addEventListener("click", runPwaDiagnostics);
+
+      if (bannerDismissBtn) {
+        bannerDismissBtn.addEventListener("click", () => {
+          if (banner) banner.classList.add("hidden");
+          try {
+            localStorage.setItem(STORAGE_KEY_PWA_DISMISSED, "true");
+          } catch (e) {}
+        });
+      }
+
+      if (modalCloseX) modalCloseX.addEventListener("click", closeManualInstallModal);
+      if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeManualInstallModal);
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeManualInstallModal();
+        });
+      }
+    }
+
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
