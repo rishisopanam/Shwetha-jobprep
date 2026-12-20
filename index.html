@@ -1,1684 +1,1634 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SWE to Senior Data Engineer — Baker Hughes Prep Hub</title>
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <meta name="theme-color" content="#0f766e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS via CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           },
           colors: {
-            bh: {
-              50: '#eefaf6',
-              100: '#d5f2e8',
-              200: '#aee5d3',
-              300: '#7ad2b8',
-              400: '#45b798',
-              500: '#219b7d',
-              600: '#006B54', // Primary Baker Hughes inspired deep emerald teal
-              700: '#005644',
-              800: '#044437',
-              900: '#06382e',
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
             }
           }
         }
       }
     };
   </script>
-
   <style>
-    /* Custom scrollbar for code blocks and horizontal tab bar */
-    .no-scrollbar::-webkit-scrollbar {
+    /* Fallback & smooth UX styles */
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-panel {
       display: none;
+      animation: fadeIn 0.22s ease-out;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .tab-panel.active {
+      display: block;
     }
-    pre code {
-      font-family: 'JetBrains Mono', monospace;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .code-block {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      tab-size: 2;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
-  <!-- Toast Notification Container (Replaces alert/confirm) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Encouraging Welcome Banner -->
-  <div class="bg-gradient-to-r from-bh-800 via-bh-700 to-bh-600 text-white border-b border-bh-900/30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 text-center">
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-        Welcome Shwetha!
-      </h2>
-      <p class="mt-1.5 text-sm sm:text-base text-bh-100 max-w-3xl mx-auto leading-relaxed">
-        You already have the software engineering rigor and Corva domain edge—this next step to Senior Data Engineer at Baker Hughes is yours for the taking. You&rsquo;ve got this!
-      </p>
-    </div>
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 transition-all">
+    <span id="toast-icon" class="text-teal-400">✓</span>
+    <span id="toast-msg">Copied to clipboard!</span>
   </div>
 
-  <!-- Sticky Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Top Row: Brand, Readiness Progress, Dark Mode Toggle -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-bh-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
-              BH
-            </div>
-            <div>
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                SWE &rarr; Senior Data Engineer
-              </h1>
-              <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Baker Hughes Prep Hub &bull; Req R166614 (Grade 09)
-              </p>
-            </div>
-          </div>
-
-          <!-- Mobile Dark Mode Button -->
-          <button id="theme-toggle-mobile" aria-label="Toggle Dark Mode" class="sm:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-            <span class="theme-icon">🌙</span>
-          </button>
+  <!-- Top Header & Desktop Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center font-extrabold text-white shadow-md shrink-0">
+          DE
         </div>
-
-        <!-- Overall Readiness Progress Bar + Desktop Dark Mode Toggle -->
-        <div class="flex items-center gap-4 w-full sm:w-auto">
-          <div class="flex-1 sm:w-64">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-600 dark:text-slate-300">Overall Readiness</span>
-              <span id="overall-progress-text" class="text-bh-600 dark:text-bh-400">0%</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="overall-progress-bar" class="h-full bg-bh-600 dark:bg-bh-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <button id="theme-toggle-desktop" aria-label="Toggle Dark Mode" class="hidden sm:flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0" title="Toggle Light/Dark Mode">
-            <span class="theme-icon text-sm">🌙</span>
-          </button>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Baker Hughes Prep Hub</h1>
+          <p class="text-xs text-teal-300 truncate">SWE (Corva) → Senior Data Engineer</p>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px pt-1" role="tablist" aria-label="Prep Hub Sections">
-        <button data-tab="overview" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors rounded-t-lg">
-          1. Overview &amp; Bridge
-        </button>
-        <button data-tab="roadmap" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors rounded-t-lg">
-          2. 4-Week Roadmap
-        </button>
-        <button data-tab="resources" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors rounded-t-lg">
-          3. Resource Hub
-        </button>
-        <button data-tab="questions" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors rounded-t-lg">
-          4. Interview Bank (24)
-        </button>
-        <button data-tab="cheatsheet" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors rounded-t-lg">
-          5. Mental Model &amp; Cheat Sheet
-        </button>
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/70" aria-label="Main Navigation">
+        <button data-tab="overview" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-teal-600 text-white">Overview</button>
+        <button data-tab="roadmap" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-700/60">4-Week Roadmap</button>
+        <button data-tab="resources" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-700/60">Resources</button>
+        <button data-tab="questions" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-700/60">Interview Qs</button>
+        <button data-tab="cheatsheets" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-700/60">Cheat Sheets</button>
       </nav>
+
+      <!-- Compact Readiness Badge -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-block text-xs text-slate-400">Readiness</span>
+        <span id="header-progress-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">0%</span>
+      </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6">
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: OVERVIEW & SWE-TO-DE BRIDGE                                    -->
-    <!-- ===================================================================== -->
-    <section id="tab-overview" class="tab-panel space-y-8">
+    <!-- Welcome Shwetha! Hero Banner -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-800 text-white p-5 sm:p-7 shadow-lg border border-teal-700/40">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold tracking-wide uppercase">
+            <span>Internal Transition</span>
+            <span>•</span>
+            <span>Req ID R166614 • Grade 09</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Welcome Shwetha! 🚀
+          </h2>
+          <p class="text-sm sm:text-base text-teal-50/90 leading-relaxed">
+            You already have the hardest part down: strong software engineering fundamentals, GitHub/Agile discipline, and real Baker Hughes Corva domain experience. Now let's bridge that into <strong>SQL, PySpark, Databricks &amp; Data Modeling</strong>—one focused step at a time. You've got this!
+          </p>
+        </div>
 
-      <!-- Role Snapshot Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-bh-700 to-bh-600 px-6 py-5 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Overall Readiness Progress Card -->
+        <div class="bg-slate-950/50 backdrop-blur-sm border border-white/10 rounded-xl p-4 sm:p-5 w-full lg:w-80 shrink-0">
+          <div class="flex items-center justify-between text-sm mb-2">
+            <span class="font-semibold text-teal-100">Overall Readiness</span>
+            <span id="hero-progress-pct" class="font-extrabold text-teal-300 text-base">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="hero-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-white/5 rounded-lg p-2.5 border border-white/5">
+              <div class="text-slate-300">Roadmap Tasks</div>
+              <div id="hero-roadmap-count" class="font-bold text-white text-sm mt-0.5">0 / 24</div>
+            </div>
+            <div class="bg-white/5 rounded-lg p-2.5 border border-white/5">
+              <div class="text-slate-300">Interview Qs</div>
+              <div id="hero-questions-count" class="font-bold text-white text-sm mt-0.5">0 / 24</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: OVERVIEW & SWE-TO-DE BRIDGE                        -->
+    <!-- ========================================================= -->
+    <section id="tab-overview" class="tab-panel active space-y-6">
+      <!-- Role Snapshot & Unfair Advantages -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Role Snapshot -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">🎯</div>
+            <h3 class="text-lg font-bold text-slate-900">Role Snapshot</h3>
+          </div>
+          <dl class="space-y-3 text-sm">
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2.5 border-b border-slate-100">
+              <dt class="text-slate-500 font-medium">Company &amp; Move</dt>
+              <dd class="font-semibold text-slate-900">Baker Hughes (Internal Transition)</dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2.5 border-b border-slate-100">
+              <dt class="text-slate-500 font-medium">Target Role</dt>
+              <dd class="font-semibold text-teal-700">Senior Data Engineer (Grade 09)</dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2.5 border-b border-slate-100">
+              <dt class="text-slate-500 font-medium">Requisition ID</dt>
+              <dd class="font-mono font-semibold text-slate-800">R166614</dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-2.5 border-b border-slate-100">
+              <dt class="text-slate-500 font-medium">Current Background</dt>
+              <dd class="font-semibold text-slate-900">Software Developer — Corva Platform</dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt class="text-slate-500 font-medium">Core Tech Stack</dt>
+              <dd class="font-semibold text-slate-900">SQL, Python, PySpark, Databricks, Delta Lake</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Existing Unfair Advantages -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">⚡</div>
+            <h3 class="text-lg font-bold text-slate-900">Your Existing "Unfair Advantages"</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            Highlight these strengths in your interviews—they are explicitly valued for Senior Data Engineers:
+          </p>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-teal-600 font-bold">✓</span>
+              <span><strong>Programming Fundamentals:</strong> Clean modular code, debugging, and API thinking translate directly to Python &amp; PySpark.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-teal-600 font-bold">✓</span>
+              <span><strong>GitHub &amp; Code Reviews:</strong> Version control, PR workflows, and CI/CD discipline are key Senior DE expectations.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-teal-600 font-bold">✓</span>
+              <span><strong>Agile / Scrum Workflows:</strong> Already aligned with Baker Hughes sprint ceremonies and cross-functional delivery.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-teal-600 font-bold">✓</span>
+              <span><strong>Corva &amp; Energy-Tech Domain:</strong> Understanding drilling telemetry, wells, and real-time operational data is a huge edge.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 text-teal-600 font-bold">✓</span>
+              <span><strong>AI Coding Assistants:</strong> Experience with GitHub Copilot accelerates writing SQL, PySpark boilerplate, and tests.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Dynamic 5-Pillar Skill-Gap Progress Cards -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
           <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase mb-2">
-              Internal Transition Target &bull; Grade 09
-            </div>
-            <h2 class="text-2xl font-bold tracking-tight">Senior Data Engineer</h2>
-            <p class="text-bh-100 text-sm mt-0.5">
-              Internal Title: Digital Technology Specialist - Data and Analytics
-            </p>
+            <h3 class="text-lg font-bold text-slate-900">5 Core Skill Pillars (Live Progress)</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Updates automatically as you check off tasks in the 4-Week Roadmap.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs font-mono font-medium">Req ID: R166614</span>
-            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs font-medium">DT-Enterprise Architecture Infrastructure &amp; Ops</span>
-          </div>
+          <button onclick="switchTab('roadmap')" class="self-start sm:self-auto text-xs font-semibold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg transition-colors">
+            Go to Roadmap →
+          </button>
         </div>
-        <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="md:col-span-2 space-y-3">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Core Technical Stack</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Advanced SQL</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Python</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">PySpark</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Databricks</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Delta Lake</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Databricks Workflows</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Azure Cloud</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300 border border-bh-200 dark:border-bh-800">Data Modeling &amp; Quality</span>
-            </div>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
-              Transitioning from developing apps on Baker Hughes' <strong>Corva platform</strong> into this role is a natural step up. Because the hiring team is already open to her internal move, the goal is to demonstrate strong fundamentals in distributed data processing, clean SQL, and Databricks Lakehouse architecture—while leaning heavily on her existing software engineering rigor.
-            </p>
-          </div>
-          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/80 dark:border-slate-700/60 flex flex-col justify-between">
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Live Prep Metrics</h3>
-              <div class="space-y-3">
-                <div class="flex items-center justify-between text-sm">
-                  <span class="text-slate-600 dark:text-slate-300">Roadmap Tasks</span>
-                  <span id="overview-roadmap-stat" class="font-bold text-slate-900 dark:text-white">0 / 24</span>
-                </div>
-                <div class="flex items-center justify-between text-sm">
-                  <span class="text-slate-600 dark:text-slate-300">Questions Mastered</span>
-                  <span id="overview-questions-stat" class="font-bold text-slate-900 dark:text-white">0 / 24</span>
-                </div>
-              </div>
-            </div>
-            <button onclick="switchTab('roadmap')" class="mt-4 w-full py-2 px-3 rounded-lg bg-bh-600 hover:bg-bh-700 text-white text-xs font-semibold transition shadow-sm">
-              Continue Study Roadmap &rarr;
-            </button>
-          </div>
+        <div id="skill-pillars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Populated dynamically by JS -->
         </div>
       </div>
 
-      <!-- Her Unfair Advantages -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-        <div class="flex items-center gap-2 mb-4">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Her Unfair Advantages (Already Checked Off)</h3>
-        </div>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
-          These are explicitly listed in the Baker Hughes job posting and give her an immediate edge over pure analysts:
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold text-base mt-0.5">&#10003;</span>
-            <div>
-              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">SWE Fundamentals &amp; OOP</h4>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Explicitly listed as a bonus in the JD; makes writing modular Python/PySpark natural.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold text-base mt-0.5">&#10003;</span>
-            <div>
-              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Git / GitHub &amp; Code Reviews</h4>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Production version control, PR reviews, and CI/CD discipline.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold text-base mt-0.5">&#10003;</span>
-            <div>
-              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Agile / Scrum Workflows</h4>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Comfortable with sprints, stakeholder collaboration, and iterative delivery.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold text-base mt-0.5">&#10003;</span>
-            <div>
-              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">GitHub Copilot &amp; AI Tools</h4>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Highlighted in the JD for developer productivity and code quality.</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 sm:col-span-2 lg:col-span-2">
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold text-base mt-0.5">&#10003;</span>
-            <div>
-              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Baker Hughes Energy-Tech &amp; Corva Domain Knowledge</h4>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">She already understands upstream drilling/operations data, internal Baker Hughes culture, and how operational apps generate telemetry.</p>
-            </div>
+      <!-- "Don't Get Overwhelmed" 3-Step Fast-Track Strategy -->
+      <div class="bg-gradient-to-br from-teal-50 to-slate-50 rounded-2xl p-5 sm:p-6 border border-teal-200/70">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold">🧭</div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">"Don't Get Overwhelmed" 3-Step Fast-Track Strategy</h3>
+            <p class="text-xs sm:text-sm text-slate-600">You don't need to finish five courses. Follow this focused combo:</p>
           </div>
         </div>
-      </div>
-
-      <!-- Key Skill Gaps to Close (Dynamic Progress Cards) -->
-      <div>
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Key Skill Gaps to Close (Priority Order)</h3>
-        <div id="skill-gaps-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Dynamically populated by JS based on roadmap & question progress -->
-        </div>
-      </div>
-
-      <!-- Quick-Start "Don't Get Overwhelmed" Strategy Box -->
-      <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-bh-900/40 dark:to-slate-900 rounded-2xl p-6 text-white border border-slate-700 dark:border-bh-800 shadow-sm">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-bh-500/20 text-bh-300 text-xs font-bold uppercase tracking-wider border border-bh-500/30">
-            Fast-Track Plan
-          </span>
-          <h3 class="text-lg font-bold">The "Don't Get Overwhelmed" 3-Step Strategy</h3>
-        </div>
-        <p class="text-sm text-slate-300 mb-5">
-          She does not need to finish five 40-hour courses before interviewing. Focus on high-leverage fundamentals and one hands-on project:
-        </p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-            <div class="text-bh-300 font-mono text-xs font-bold mb-1">STEP 01</div>
-            <h4 class="font-semibold text-sm mb-1.5">Pick One Core Track</h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Watch either the <strong>Ease With Data</strong> PySpark &amp; Databricks YouTube playlists <em>or</em> take one Udemy Databricks Data Engineer Associate prep course.
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Step 1 • Core Platform</div>
+            <h4 class="font-bold text-slate-900 mb-1.5">PySpark &amp; Databricks</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Pick <strong>either</strong> the <em>Ease With Data</em> YouTube playlists <strong>or</strong> the Udemy <em>Databricks Certified Data Engineer Associate</em> course.
             </p>
           </div>
-          <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-            <div class="text-bh-300 font-mono text-xs font-bold mb-1">STEP 02</div>
-            <h4 class="font-semibold text-sm mb-1.5">Build 1 Medallion Pipeline</h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Sign up for <strong>Databricks Free Edition</strong> and build the Bronze &rarr; Silver &rarr; Gold drilling telemetry mini-project in Tab 2 so she can speak from real hands-on experience.
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Step 2 • Architecture</div>
+            <h4 class="font-bold text-slate-900 mb-1.5">Data Modeling Hands-On</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Watch Ansh Lamba's 3.5-hour <em>Data Modeling Masterclass</em> and replicate Bronze → Silver → Gold tables in <strong>Databricks Free Edition</strong>.
             </p>
           </div>
-          <div class="bg-white/5 rounded-xl p-4 border border-white/10">
-            <div class="text-bh-300 font-mono text-xs font-bold mb-1">STEP 03</div>
-            <h4 class="font-semibold text-sm mb-1.5">Drill SQL &amp; Interview Bank</h4>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Solve 15 window-function SQL problems on <strong>DataLemur</strong> and master all 24 questions in Tab 4—especially the SWE-to-DE positioning answers.
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Step 3 • Quickest Win</div>
+            <h4 class="font-bold text-slate-900 mb-1.5">Advanced SQL Refresh</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Watch Sumit Mittal's <em>Window Functions</em> playlist and solve 15–20 medium/hard SQL problems on <strong>LeetCode</strong> or <strong>DataLemur</strong>.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 2: INTERACTIVE 4-WEEK STUDY ROADMAP & CAPSTONE PROJECT            -->
-    <!-- ===================================================================== -->
-    <section id="tab-roadmap" class="tab-panel hidden space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <!-- ========================================================= -->
+    <!-- TAB 2: 4-WEEK ROADMAP & CAPSTONE                          -->
+    <!-- ========================================================= -->
+    <section id="tab-roadmap" class="tab-panel space-y-6">
+      <!-- Roadmap Header & Reset Control -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">4-Week Study Roadmap</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Check off tasks as you complete them. Progress is saved automatically in your browser.
-          </p>
+          <h3 class="text-xl font-bold text-slate-900">4-Week Study Roadmap (24 Tasks)</h3>
+          <p class="text-sm text-slate-600 mt-0.5">Check off each milestone as you complete it. Progress is saved automatically in your browser.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="reset-roadmap-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-950/40 dark:hover:text-red-400 transition">
-            Reset Checklist
+          <button id="reset-roadmap-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
+            Reset Roadmap
           </button>
-        </div>
-      </div>
-
-      <!-- Inline Confirmation Banner for Reset (No window.confirm) -->
-      <div id="reset-confirm-banner" class="hidden bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p class="text-sm text-red-800 dark:text-red-200 font-medium">
-          Are you sure you want to clear all completed roadmap checkboxes?
-        </p>
-        <div class="flex items-center gap-2">
-          <button id="confirm-reset-yes" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">Yes, Reset</button>
-          <button id="confirm-reset-no" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">Cancel</button>
+          <div id="reset-confirm-box" class="hidden items-center gap-2 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">
+            <span class="text-xs font-medium text-rose-800">Reset all 24 tasks?</span>
+            <button id="confirm-reset-yes" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Yes</button>
+            <button id="confirm-reset-no" class="px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-semibold hover:bg-slate-50">Cancel</button>
+          </div>
         </div>
       </div>
 
       <!-- 4 Weeks Grid -->
-      <div id="roadmap-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div id="roadmap-weeks-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Populated dynamically by JS -->
       </div>
 
-      <!-- Hands-On Capstone Mini-Project Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-bh-600/30 dark:border-bh-500/30 shadow-sm overflow-hidden">
-        <div class="bg-bh-50 dark:bg-bh-950/40 px-6 py-4 border-b border-bh-200/70 dark:border-bh-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Capstone Mini-Project -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-7 shadow-md border border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-bh-600 dark:text-bh-400">Hands-On Capstone Mini-Project</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-              End-to-End Drilling Telemetry Pipeline (Corva-Style) in Databricks Free Edition
-            </h3>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30 mb-2">
+              Hands-On Capstone • Databricks Free Edition
+            </span>
+            <h3 class="text-xl font-bold">Corva-Style Drilling Telemetry Medallion Pipeline</h3>
+            <p class="text-sm text-slate-300 mt-1">Build this end-to-end mini-project so you can walk interviewers through a real Baker Hughes-flavored Lakehouse pipeline.</p>
           </div>
-          <a href="https://www.databricks.com/learn/free-edition" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bh-600 hover:bg-bh-700 text-white text-xs font-semibold transition shrink-0">
-            Launch Databricks Free Edition &nearr;
-          </a>
         </div>
-        <div class="p-6">
-          <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
-            Building this single project gives her a concrete, Baker Hughes-relevant story to walk through in the interview. Simulate a dataset of drilling rig sensor readings (<code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">well_id, timestamp, depth_ft, rop, torque, status</code>) in CSV/JSON format and process it through all three Medallion layers:
-          </p>
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <div class="text-xs font-bold text-amber-600 dark:text-amber-400 mb-1">1. BRONZE (RAW)</div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Upload raw CSV/JSON telemetry files to Databricks Volume. Ingest as-is into a <strong>Bronze Delta Table</strong>, adding <code class="font-mono">ingestion_timestamp</code> and <code class="font-mono">source_file</code> metadata.
-              </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <div class="text-xs font-bold text-slate-500 dark:text-slate-300 mb-1">2. SILVER (CLEAN)</div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Use PySpark to cast data types, drop/quarantine null <code class="font-mono">well_id</code> rows, and deduplicate overlapping sensor pings using <code class="font-mono">ROW_NUMBER()</code>.
-              </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <div class="text-xs font-bold text-bh-600 dark:text-bh-400 mb-1">3. DELTA MERGE</div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Implement an idempotent <strong>Delta MERGE (Upsert)</strong> into the Silver table so re-running the job never creates duplicate rows.
-              </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <div class="text-xs font-bold text-yellow-600 dark:text-yellow-400 mb-1">4. GOLD (ANALYTICS)</div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Build a Star Schema: <code class="font-mono">dim_well</code> and <code class="font-mono">fact_daily_drilling_kpis</code> (avg ROP, max torque, active hours) using Spark SQL.
-              </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">5. WORKFLOW</div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Chain Bronze &rarr; Silver &rarr; Gold notebooks into a <strong>Databricks Workflow Job</strong> with task dependencies, retry policies, and email alerts.
-              </p>
-            </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">1. Bronze Layer (Raw)</div>
+            <h4 class="font-bold text-white mb-1.5">Ingest Raw Telemetry</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Upload a public CSV/JSON drilling or sensor dataset to Databricks. Load it as-is into a <code class="text-teal-300">bronze_telemetry</code> Delta table with an <code class="text-teal-300">ingested_at</code> timestamp.
+            </p>
+          </div>
+          <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">2. Silver Layer (Clean)</div>
+            <h4 class="font-bold text-white mb-1.5">PySpark Clean &amp; Dedupe</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Use PySpark to cast types, filter invalid/null sensor readings, deduplicate by <code class="text-teal-300">(well_id, timestamp)</code> using Window functions, and upsert via Delta <code class="text-teal-300">MERGE</code>.
+            </p>
+          </div>
+          <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-1">3. Gold Layer (Analytics)</div>
+            <h4 class="font-bold text-white mb-1.5">SQL Business Aggregates</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Create a Star Schema <code class="text-teal-300">gold_daily_well_kpis</code> table using SQL (avg ROP, max WOB, downtime hours per rig/well) optimized for BI dashboards.
+            </p>
+          </div>
+          <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-teal-400 uppercase tracking-wider mb-1">4. Orchestration</div>
+            <h4 class="font-bold text-white mb-1.5">Multi-Task Workflow</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Chain Bronze → Silver → Gold notebooks into a scheduled <strong>Databricks Workflow (Lakeflow Job)</strong> with retry policies and row-count validation checks.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: CURATED RESOURCE HUB (VERIFIED LINKS)                          -->
-    <!-- ===================================================================== -->
-    <section id="tab-resources" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Curated Resource Hub</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            16 verified tutorials, courses, and hands-on labs mapped directly to the Baker Hughes JD.
-          </p>
+    <!-- ========================================================= -->
+    <!-- TAB 3: CURATED RESOURCE HUB                               -->
+    <!-- ========================================================= -->
+    <section id="tab-resources" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Curated Resource Hub</h3>
+            <p class="text-sm text-slate-600">Verified YouTube playlists, Udemy &amp; Coursera courses, and free hands-on labs mapped to R166614.</p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <input
+              id="resource-search"
+              type="text"
+              placeholder="Search topics, authors, tools..."
+              class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            />
+            <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+          </div>
         </div>
-        <!-- Search Input -->
-        <div class="w-full md:w-72">
-          <input id="resource-search" type="text" placeholder="Search topics, platforms, authors..." class="w-full px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-bh-600" />
+
+        <!-- Platform Filter Pills -->
+        <div id="resource-filters" class="flex flex-wrap gap-2">
+          <button data-platform="All" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-700 text-white transition-colors">All</button>
+          <button data-platform="YouTube" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">YouTube</button>
+          <button data-platform="Udemy" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Udemy</button>
+          <button data-platform="Coursera" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Coursera</button>
+          <button data-platform="Hands-On Labs" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Hands-On Labs</button>
         </div>
       </div>
 
-      <!-- Platform Filter Pills -->
-      <div id="resource-filters" class="flex flex-wrap gap-2">
-        <!-- Populated by JS -->
+      <!-- Resource Cards Grid -->
+      <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically by JS -->
       </div>
-
-      <!-- Resources Grid -->
-      <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Populated by JS -->
+      <div id="resources-empty" class="hidden text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
+        No resources match your current filter/search.
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 4: INTERVIEW QUESTION BANK (24 QUESTIONS)                         -->
-    <!-- ===================================================================== -->
-    <section id="tab-questions" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Interview Question Bank (24 Qs)</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Click any question to expand the structured answer and code snippet. Mark questions as mastered to track readiness.
-          </p>
+    <!-- ========================================================= -->
+    <!-- TAB 4: INTERVIEW QUESTION BANK (24 QUESTIONS)             -->
+    <!-- ========================================================= -->
+    <section id="tab-questions" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Senior DE Interview Question Bank (24 Qs)</h3>
+            <p class="text-sm text-slate-600">Tap any question to reveal the concise Senior-level answer &amp; code snippet, then mark it as mastered.</p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <input
+              id="question-search"
+              type="text"
+              placeholder="Search questions or keywords..."
+              class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            />
+            <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+          </div>
         </div>
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <input id="question-search" type="text" placeholder="Search questions or keywords..." class="w-full sm:w-64 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-bh-600" />
-          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold cursor-pointer select-none shrink-0">
-            <input id="hide-mastered-toggle" type="checkbox" class="rounded text-bh-600 focus:ring-bh-600" />
-            <span>Hide Mastered</span>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+          <!-- Category Filter Pills -->
+          <div id="question-filters" class="flex flex-wrap gap-2">
+            <button data-cat="All" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-700 text-white transition-colors">All (24)</button>
+            <button data-cat="Advanced SQL" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Advanced SQL</button>
+            <button data-cat="PySpark & Spark" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">PySpark &amp; Spark</button>
+            <button data-cat="Databricks & Delta" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Databricks &amp; Delta</button>
+            <button data-cat="Data Modeling & Quality" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Modeling &amp; Quality</button>
+          </div>
+
+          <!-- Show Only Unmastered Toggle -->
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none shrink-0">
+            <input id="unmastered-only-toggle" type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300" />
+            <span>Show Only Unmastered</span>
           </label>
         </div>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div id="question-filters" class="flex flex-wrap gap-2">
-        <!-- Populated by JS -->
-      </div>
-
       <!-- Questions Accordion List -->
       <div id="questions-list" class="space-y-3">
-        <!-- Populated by JS -->
+        <!-- Populated dynamically by JS -->
+      </div>
+      <div id="questions-empty" class="hidden text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">
+        No questions match your current filter. Great job if you've mastered them all!
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 5: SWE VS. DE MENTAL MODEL & SYNTAX CHEAT SHEET                   -->
-    <!-- ===================================================================== -->
-    <section id="tab-cheatsheet" class="tab-panel hidden space-y-8">
-      <div>
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">SWE &rarr; DE Mental Model Bridge</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Translate what she already knows as a Software Engineer into Data Engineering concepts.
-        </p>
-      </div>
+    <!-- ========================================================= -->
+    <!-- TAB 5: MENTAL MODEL & CHEAT SHEETS                        -->
+    <!-- ========================================================= -->
+    <section id="tab-cheatsheets" class="tab-panel space-y-6">
+      <!-- SWE-to-DE Concept Mapping Table -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900 mb-1">SWE → Data Engineer Mental Model Bridge</h3>
+        <p class="text-sm text-slate-600 mb-4">Map concepts you already know from Corva app development directly to Data Engineering equivalents.</p>
 
-      <!-- Comparison Table -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th class="py-3.5 px-5">Software Engineering (What She Knows)</th>
-                <th class="py-3.5 px-5 text-bh-700 dark:text-bh-400">Data Engineering (New Equivalent)</th>
-                <th class="py-3.5 px-5">Key Mental Shift</th>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-3 px-4 font-semibold">Software Engineering (What You Know)</th>
+                <th class="py-3 px-4 font-semibold">Data Engineering (New World)</th>
+                <th class="py-3 px-4 font-semibold hidden md:table-cell">Key Mental Shift</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">In-memory Lists, Objects &amp; Loops</td>
-                <td class="py-4 px-5 font-semibold text-bh-700 dark:text-bh-400">Distributed PySpark DataFrames</td>
-                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Think in set-based, declarative transformations across a cluster—never iterate row-by-row.</td>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-medium text-slate-900">REST API / Operational App DB (OLTP)</td>
+                <td class="py-3 px-4 font-semibold text-teal-700">ETL Pipeline / Lakehouse (OLAP)</td>
+                <td class="py-3 px-4 text-slate-600 hidden md:table-cell">Optimize for high-throughput batch/stream scans, not single-row CRUD.</td>
               </tr>
-              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Normalized 3NF App Database (OLTP)</td>
-                <td class="py-4 px-5 font-semibold text-bh-700 dark:text-bh-400">Star Schema / Denormalized OLAP</td>
-                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Optimize for fast analytical reads and aggregations rather than single-row transactional writes.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-medium text-slate-900">Unit &amp; Integration Tests (Jest/PyTest)</td>
+                <td class="py-3 px-4 font-semibold text-teal-700">Data Quality Checks &amp; Reconciliation</td>
+                <td class="py-3 px-4 text-slate-600 hidden md:table-cell">Validate null rates, schema contracts, duplicates, and row counts every run.</td>
               </tr>
-              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Unit Tests &amp; Type Checking</td>
-                <td class="py-4 px-5 font-semibold text-bh-700 dark:text-bh-400">Data Quality Checks &amp; Schema Validation</td>
-                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Code can be bug-free while upstream data is broken; validate nulls, uniqueness, and row counts.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-medium text-slate-900">In-Memory Loops / Array.map()</td>
+                <td class="py-3 px-4 font-semibold text-teal-700">Distributed Spark Transformations</td>
+                <td class="py-3 px-4 text-slate-600 hidden md:table-cell">Avoid Python loops/UDFs; let Catalyst optimize columnar operations across nodes.</td>
               </tr>
-              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">REST Microservices &amp; Cron Jobs</td>
-                <td class="py-4 px-5 font-semibold text-bh-700 dark:text-bh-400">Batch / Streaming ETL Workflows</td>
-                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Design idempotent pipelines (safe to re-run) orchestrated as DAGs in Databricks Workflows.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-medium text-slate-900">Git Commit History &amp; Rollbacks</td>
+                <td class="py-3 px-4 font-semibold text-teal-700">Delta Lake Time Travel &amp; ACID Log</td>
+                <td class="py-3 px-4 text-slate-600 hidden md:table-cell">Every write creates a versioned transaction log (<code class="text-xs bg-slate-100 px-1 rounded">_delta_log</code>).</td>
               </tr>
-              <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Git Commits &amp; Rollbacks</td>
-                <td class="py-4 px-5 font-semibold text-bh-700 dark:text-bh-400">Delta Lake Time Travel &amp; Versioning</td>
-                <td class="py-4 px-5 text-slate-600 dark:text-slate-300">Every write to a Delta table is an atomic versioned commit you can query or restore anytime.</td>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-medium text-slate-900">Normalized App Tables (3NF)</td>
+                <td class="py-3 px-4 font-semibold text-teal-700">Star Schema (Fact &amp; Dimension Tables)</td>
+                <td class="py-3 px-4 text-slate-600 hidden md:table-cell">Denormalize dimensions to minimize joins for fast BI &amp; analytics queries.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4 font-medium text-slate-900">Cron Jobs / CI Pipelines</td>
+                <td class="py-3 px-4 font-semibold text-teal-700">Databricks Workflows (Lakeflow Jobs)</td>
+                <td class="py-3 px-4 text-slate-600 hidden md:table-cell">DAG-based task orchestration with dependencies, retries, and cluster sizing.</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Copy-to-Clipboard Syntax Cheat Sheets -->
-      <div class="space-y-6">
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Essential Interview Syntax Cheat Sheets</h3>
-        <div id="cheatsheet-cards" class="grid grid-cols-1 gap-6">
-          <!-- Populated by JS -->
+      <!-- One-Click Copy Syntax Cheat Sheets -->
+      <div class="space-y-5">
+        <h3 class="text-xl font-bold text-slate-900">One-Click Copy Syntax Cheat Sheets</h3>
+        <div id="cheatsheets-container" class="space-y-5">
+          <!-- Populated dynamically by JS -->
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-      <p>Built for internal transition prep: Baker Hughes Senior Data Engineer (Req R166614)</p>
-      <p>All progress is stored locally in your browser via <code class="font-mono">localStorage</code>.</p>
-    </div>
-  </footer>
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-1 py-1.5 flex items-center justify-around text-[11px] font-medium text-slate-400" aria-label="Mobile Navigation">
+    <button data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-teal-400">
+      <span class="text-base leading-none">🏠</span>
+      <span>Overview</span>
+    </button>
+    <button data-tab="roadmap" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg hover:text-white">
+      <span class="text-base leading-none">🗺️</span>
+      <span>Roadmap</span>
+    </button>
+    <button data-tab="resources" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg hover:text-white">
+      <span class="text-base leading-none">📚</span>
+      <span>Resources</span>
+    </button>
+    <button data-tab="questions" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg hover:text-white">
+      <span class="text-base leading-none">💬</span>
+      <span>Qs (24)</span>
+    </button>
+    <button data-tab="cheatsheets" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg hover:text-white">
+      <span class="text-base leading-none">⚡</span>
+      <span>Cheats</span>
+    </button>
+  </nav>
 
-  <!-- ======================================================================= -->
-  <!-- APPLICATION LOGIC & DATA                                                -->
-  <!-- ======================================================================= -->
+  <!-- Application Logic -->
   <script>
     // =========================================================================
-    // 1. DATA DEFINITIONS
+    // DATA DEFINITIONS
     // =========================================================================
 
+    const STORAGE_KEYS = {
+      ROADMAP: 'bh_sde_shwetha_roadmap_v1',
+      QUESTIONS: 'bh_sde_shwetha_questions_v1'
+    };
+
+    const SKILL_PILLARS = [
+      { id: 'sql', name: 'Advanced SQL', icon: '🧮' },
+      { id: 'python', name: 'Python for DE', icon: '🐍' },
+      { id: 'pyspark', name: 'PySpark', icon: '⚡' },
+      { id: 'databricks', name: 'Databricks & Delta', icon: '🧱' },
+      { id: 'modeling', name: 'Modeling & Quality', icon: '🏗️' }
+    ];
+
+    // 24 Roadmap Tasks (6 per week)
     const ROADMAP_WEEKS = [
       {
         week: 1,
-        title: "Week 1: Advanced SQL & Python for DE",
-        subtitle: "Build immediate confidence on your quickest wins",
-        categoryKey: "sql_python",
+        title: 'Week 1: Advanced SQL & Python for DE',
+        subtitle: 'Quickest wins to build immediate interview confidence',
         tasks: [
-          { id: "w1_1", text: "Master CTEs (Common Table Expressions) vs. Subqueries", skill: "sql" },
-          { id: "w1_2", text: "Practice Window Functions: ROW_NUMBER, RANK, DENSE_RANK, LEAD, LAG", skill: "sql" },
-          { id: "w1_3", text: "Learn SQL query tuning basics & reading EXPLAIN plans", skill: "sql" },
-          { id: "w1_4", text: "Practice Python file handling for CSV, JSON, and Parquet", skill: "python" },
-          { id: "w1_5", text: "Write modular Python ETL functions with logging & exception handling", skill: "python" },
-          { id: "w1_6", text: "Solve 15 medium/hard SQL problems on DataLemur", skill: "sql" }
+          { id: 'w1_t1', pillar: 'sql', text: 'Master CTEs (WITH clauses) & multi-step analytical queries' },
+          { id: 'w1_t2', pillar: 'sql', text: 'Practice Window Functions: ROW_NUMBER, RANK, DENSE_RANK, LEAD, LAG' },
+          { id: 'w1_t3', pillar: 'sql', text: 'Review GROUP BY with HAVING, COALESCE, and clean NULL handling' },
+          { id: 'w1_t4', pillar: 'sql', text: 'Understand EXPLAIN plans, indexing basics, and avoiding SELECT *' },
+          { id: 'w1_t5', pillar: 'python', text: 'Python for DE: list/dict comprehensions, reading/writing JSON, CSV & Parquet' },
+          { id: 'w1_t6', pillar: 'python', text: 'Write modular Python ETL helpers with logging & exception handling' }
         ]
       },
       {
         week: 2,
-        title: "Week 2: PySpark Core & Performance",
-        subtitle: "Master the distributed computing mental shift",
-        categoryKey: "pyspark",
+        title: 'Week 2: PySpark Fundamentals & Performance',
+        subtitle: 'The biggest mental shift from single-node app code to distributed data',
         tasks: [
-          { id: "w2_1", text: "Understand Spark Architecture: Driver, Executors, Jobs, Stages, Tasks", skill: "pyspark" },
-          { id: "w2_2", text: "Grasp Lazy Evaluation: Transformations vs. Actions", skill: "pyspark" },
-          { id: "w2_3", text: "Practice DataFrame API: select, filter, withColumn, groupBy/agg", skill: "pyspark" },
-          { id: "w2_4", text: "Learn Joins & Broadcast Joins for optimizing large-to-small joins", skill: "pyspark" },
-          { id: "w2_5", text: "Understand Partitioning, Shuffles, and spotting/fixing Data Skew", skill: "pyspark" },
-          { id: "w2_6", text: "Learn why to avoid Python UDFs and use built-in pyspark.sql.functions", skill: "pyspark" }
+          { id: 'w2_t1', pillar: 'pyspark', text: 'Understand Spark Architecture: Driver, Executors, Cluster Manager' },
+          { id: 'w2_t2', pillar: 'pyspark', text: 'Grasp Lazy Evaluation (Transformations vs Actions) & Jobs/Stages/Tasks' },
+          { id: 'w2_t3', pillar: 'pyspark', text: 'Practice DataFrame API: select, filter, withColumn, groupBy, agg' },
+          { id: 'w2_t4', pillar: 'pyspark', text: 'Master Joins & Broadcast Joins for small dimension tables' },
+          { id: 'w2_t5', pillar: 'pyspark', text: 'Learn why to avoid Python UDFs in favor of built-in pyspark.sql.functions' },
+          { id: 'w2_t6', pillar: 'pyspark', text: 'Understand Partitioning, Shuffles (wide vs narrow), and Data Skew' }
         ]
       },
       {
         week: 3,
-        title: "Week 3: Databricks, Delta Lake & Workflows",
-        subtitle: "Hands-on mastery of the Baker Hughes Lakehouse stack",
-        categoryKey: "databricks",
+        title: 'Week 3: Databricks, Delta Lake & Workflows',
+        subtitle: 'Hands-on Lakehouse architecture & production orchestration',
         tasks: [
-          { id: "w3_1", text: "Create a Databricks Free Edition workspace and run your first notebook", skill: "databricks" },
-          { id: "w3_2", text: "Understand Medallion Architecture: Bronze, Silver, and Gold layers", skill: "databricks" },
-          { id: "w3_3", text: "Learn Delta Lake ACID transactions & Time Travel (VERSION AS OF)", skill: "databricks" },
-          { id: "w3_4", text: "Implement Delta MERGE (Upserts) for idempotent data pipelines", skill: "databricks" },
-          { id: "w3_5", text: "Practice OPTIMIZE (Z-Order/Liquid Clustering), VACUUM & Schema Evolution", skill: "databricks" },
-          { id: "w3_6", text: "Orchestrate a multi-task Databricks Workflow with retries & alerts", skill: "databricks" }
+          { id: 'w3_t1', pillar: 'databricks', text: 'Sign up for Databricks Free Edition & run your first PySpark notebook' },
+          { id: 'w3_t2', pillar: 'databricks', text: 'Implement Medallion Architecture: Bronze (Raw) → Silver (Clean) → Gold (Agg)' },
+          { id: 'w3_t3', pillar: 'databricks', text: 'Understand Delta Lake ACID transactions & _delta_log internals' },
+          { id: 'w3_t4', pillar: 'databricks', text: 'Practice Delta Time Travel, Schema Enforcement, and Schema Evolution' },
+          { id: 'w3_t5', pillar: 'databricks', text: 'Write Delta MERGE (upsert) statements & run OPTIMIZE / VACUUM' },
+          { id: 'w3_t6', pillar: 'databricks', text: 'Build a multi-task Databricks Workflow (Lakeflow Job) with retries' }
         ]
       },
       {
         week: 4,
-        title: "Week 4: Data Modeling, Quality & Mock Interviews",
-        subtitle: "Elevate to Senior Data Engineer (Grade 09) thinking",
-        categoryKey: "modeling",
+        title: 'Week 4: Data Modeling, Quality & Interview Polish',
+        subtitle: 'Senior Grade 09 design thinking & mock interview readiness',
         tasks: [
-          { id: "w4_1", text: "Contrast OLTP vs. OLAP and Star Schema vs. Snowflake Schema", skill: "modeling" },
-          { id: "w4_2", text: "Design Fact vs. Dimension tables for an energy/drilling use case", skill: "modeling" },
-          { id: "w4_3", text: "Implement Slowly Changing Dimensions: SCD Type 1 & SCD Type 2", skill: "modeling" },
-          { id: "w4_4", text: "Build Data Quality checks: null, schema, and row-count reconciliation", skill: "modeling" },
-          { id: "w4_5", text: "Understand AI-ready data foundations & Unity Catalog governance", skill: "modeling" },
-          { id: "w4_6", text: "Complete all 24 questions in the Interview Bank & rehearse SWE-to-DE pitch", skill: "modeling" }
+          { id: 'w4_t1', pillar: 'modeling', text: 'Master Star Schema vs Snowflake Schema & Fact vs Dimension tables' },
+          { id: 'w4_t2', pillar: 'modeling', text: 'Implement SCD Type 1 (overwrite) & SCD Type 2 (history tracking)' },
+          { id: 'w4_t3', pillar: 'modeling', text: 'Design Data Quality checks: nulls, schema validation, deduplication, row counts' },
+          { id: 'w4_t4', pillar: 'sql', text: 'Solve 15–20 Medium/Hard SQL interview problems on LeetCode or DataLemur' },
+          { id: 'w4_t5', pillar: 'databricks', text: 'Complete the Corva-style Drilling Telemetry Medallion Capstone project' },
+          { id: 'w4_t6', pillar: 'modeling', text: 'Rehearse SWE-to-DE transition story & all 24 Interview Bank questions' }
         ]
       }
     ];
 
-    const SKILL_GAPS = [
-      {
-        id: "sql",
-        title: "1. Advanced SQL & Query Optimization",
-        desc: "CTEs, Window Functions, EXPLAIN plans, indexing & analytical tuning.",
-        questionCategory: "Advanced SQL"
-      },
-      {
-        id: "python",
-        title: "2. Python for Data Engineering",
-        desc: "Modular ETL, generators/chunking, JSON/Parquet, logging & error handling.",
-        questionCategory: "Python for DE"
-      },
-      {
-        id: "pyspark",
-        title: "3. PySpark & Distributed Computing",
-        desc: "Lazy evaluation, DataFrames, shuffles, broadcast joins & data skew.",
-        questionCategory: "PySpark"
-      },
-      {
-        id: "databricks",
-        title: "4. Databricks, Delta Lake & Workflows",
-        desc: "Medallion Architecture, ACID, Time Travel, MERGE, OPTIMIZE/VACUUM & Jobs.",
-        questionCategory: "Databricks & Delta Lake"
-      },
-      {
-        id: "modeling",
-        title: "5. Data Modeling & Data Quality",
-        desc: "Star vs. Snowflake, Fact/Dim tables, SCD Type 1 & 2, validation & governance.",
-        questionCategory: "Data Modeling & Quality"
-      }
-    ];
-
+    // Curated Verified Resources
     const RESOURCES = [
       {
-        title: "PySpark - Zero to Hero Playlist",
-        author: "Ease With Data",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["PySpark", "Performance"],
-        desc: "Comprehensive playlist covering Spark architecture, DataFrames, transformations, shuffles, partitioning, and skew.",
-        url: "https://www.youtube.com/playlist?list=PL2IsFZBGM_IHCl9zhRVC1EXTomkEp_1zm"
+        title: 'Creating and Managing Delta Tables (PySpark + Databricks 2026)',
+        platform: 'YouTube',
+        tag: 'Databricks & Delta',
+        url: 'https://www.youtube.com/watch?v=_29tguUvnps',
+        desc: 'Practical walkthrough of creating and managing Delta tables in Databricks with PySpark.'
       },
       {
-        title: "Databricks - Zero to Hero (2026) Playlist",
-        author: "Ease With Data",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Databricks", "Delta Lake", "Unity Catalog"],
-        desc: "Up-to-date structured walkthrough of the Databricks Lakehouse platform, Delta Lake, Unity Catalog, and workflows.",
-        url: "https://www.youtube.com/playlist?list=PL2IsFZBGM_IGiAvVZWAEKX8gg1ItnxEEb"
+        title: 'PySpark - Zero to Hero Playlist by Ease With Data',
+        platform: 'YouTube',
+        tag: 'PySpark',
+        url: 'https://www.youtube.com/playlist?list=PL2IsFZBGM_IHCl9zhRVC1EXTomkEp_1zm',
+        desc: 'Covers Spark architecture, DataFrames, transformations, shuffles, partitioning, and skew.'
       },
       {
-        title: "Data Modeling Masterclass For Data Engineers (3.5 hrs)",
-        author: "Ansh Lamba",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Data Modeling", "Databricks", "SCD"],
-        desc: "Hands-on masterclass covering OLTP vs. OLAP, Medallion layers, MERGE upserts, Star vs. Snowflake, and SCD Type 1 & 2.",
-        url: "https://www.youtube.com/watch?v=K7C1sWKQU-o"
+        title: 'Databricks - Zero to Hero (2026) Playlist by Ease With Data',
+        platform: 'YouTube',
+        tag: 'Databricks & Delta',
+        url: 'https://www.youtube.com/playlist?list=PL2IsFZBGM_IGiAvVZWAEKX8gg1ItnxEEb',
+        desc: 'Up-to-date structured walkthrough of Databricks, Delta Lake, Unity Catalog, and workflows.'
       },
       {
-        title: "What is STAR Schema | Star vs Snowflake (7 min)",
-        author: "codebasics",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Data Modeling"],
-        desc: "Crisp, visual 7-minute refresher on Fact tables, Dimension tables, and Star vs. Snowflake schemas right before interviews.",
-        url: "https://www.youtube.com/watch?v=hQvCOBv_-LE"
+        title: 'Data Modeling Masterclass For Data Engineers by Ansh Lamba',
+        platform: 'YouTube',
+        tag: 'Data Modeling',
+        url: 'https://www.youtube.com/watch?v=K7C1sWKQU-o',
+        desc: '3.5-hour hands-on tutorial covering OLTP vs OLAP, Medallion layers, MERGE, Star Schema, and SCD Type 1 & 2.'
       },
       {
-        title: "SQL Advance Concepts - Master Window Functions",
-        author: "Sumit Mittal",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Advanced SQL"],
-        desc: "Deep dive into ROW_NUMBER, RANK, DENSE_RANK, LEAD, and LAG—the most frequently tested SQL interview topics.",
-        url: "https://www.youtube.com/playlist?list=PLtgiThe4j67olcB82Fc3TT9q4cwWC3Is5"
+        title: 'What is STAR schema | Star vs Snowflake Schema | Fact vs Dimension Table by codebasics',
+        platform: 'YouTube',
+        tag: 'Data Modeling',
+        url: 'https://www.youtube.com/watch?v=hQvCOBv_-LE',
+        desc: 'Quick 7-minute conceptual refresher ideal right before interviews.'
       },
       {
-        title: "Learn Complete SQL (Beginner to Advance)",
-        author: "techTFQ",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Advanced SQL"],
-        desc: "Practical SQL series great for brushing up on complex joins, CTEs, subqueries, and analytical query patterns.",
-        url: "https://www.youtube.com/playlist?list=PLavw5C92dz9Ef4E-1Zi9KfCTXS_IN8gXZ"
+        title: 'SQL Advance Concepts - Master SQL Window Functions by Sumit Mittal',
+        platform: 'YouTube',
+        tag: 'Advanced SQL',
+        url: 'https://www.youtube.com/playlist?list=PLtgiThe4j67olcB82Fc3TT9q4cwWC3Is5',
+        desc: 'Focused specifically on ROW_NUMBER, RANK, LEAD, LAG, and analytical SQL patterns.'
       },
       {
-        title: "Creating and Managing Delta Tables (PySpark + Databricks 2026)",
-        author: "YouTube Tutorial",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Delta Lake", "PySpark"],
-        desc: "Practical walkthrough of creating, querying, and managing Delta Lake tables using PySpark inside Databricks.",
-        url: "https://www.youtube.com/watch?v=_29tguUvnps"
+        title: 'Learn Complete SQL (Beginner to Advance) by techTFQ',
+        platform: 'YouTube',
+        tag: 'Advanced SQL',
+        url: 'https://www.youtube.com/playlist?list=PLavw5C92dz9Ef4E-1Zi9KfCTXS_IN8gXZ',
+        desc: 'Great for brushing up on complex joins, CTEs, subqueries, and query logic.'
       },
       {
-        title: "Ultimate Data Engineering Interview Prep (13 Hours)",
-        author: "YouTube Crash Course",
-        platform: "YouTube",
-        cost: "Free",
-        topics: ["Full Stack Interview Prep"],
-        desc: "Consolidated interview-focused marathon covering SQL, Python, Spark, and Data Modeling in one place.",
-        url: "https://www.youtube.com/watch?v=TiEhLLU2YpA"
+        title: 'Ultimate Data Engineering Interview Prep in 13 Hours',
+        platform: 'YouTube',
+        tag: 'Interview Prep',
+        url: 'https://www.youtube.com/watch?v=TiEhLLU2YpA',
+        desc: 'Consolidated interview crash course covering SQL, Python, Spark, and Data Modeling.'
       },
       {
-        title: "Databricks Certified Data Engineer Associate Courses (incl. Derar Alhussein Prep)",
-        author: "Udemy Topic Hub",
-        platform: "Udemy",
-        cost: "Paid (~$15 on sale)",
-        topics: ["Databricks", "PySpark", "Delta Lake"],
-        desc: "Structured certification-aligned courses matching the Baker Hughes JD almost 1-to-1: Spark, Delta Lake, ETL, and Workflows.",
-        url: "https://www.udemy.com/topic/databricks-certified-data-engineer-associate/"
+        title: 'Databricks Certified Data Engineer Associate — Preparation',
+        platform: 'Udemy',
+        tag: 'Databricks & PySpark',
+        url: 'https://www.udemy.com/courses/search/?q=Databricks+Certified+Data+Engineer+Associate+Preparation',
+        desc: 'Matches the R166614 syllabus 1-to-1: Spark fundamentals, Delta Lake, ETL pipelines, and Workflows.'
       },
       {
-        title: "SQL for Data Analysis: Advanced SQL Querying Techniques",
-        author: "Maven Analytics",
-        platform: "Udemy",
-        cost: "Paid (~$15 on sale)",
-        topics: ["Advanced SQL"],
-        desc: "Skips beginner basics and goes straight into subqueries, CTEs, and window functions—ideal for someone with prior SQL exposure.",
-        url: "https://www.classcentral.com/course/udemy-sql-advanced-queries-428988"
+        title: 'SQL for Data Analysis: Advanced SQL Querying Techniques (Maven Analytics / Alice Zhao)',
+        platform: 'Udemy',
+        tag: 'Advanced SQL',
+        url: 'https://www.udemy.com/courses/search/?q=SQL+for+Data+Analysis+Advanced+SQL+Querying+Techniques+Maven+Analytics',
+        desc: '~8.5 hours; skips beginner fluff and goes straight into subqueries, CTEs, and window functions.'
       },
       {
-        title: "Data Warehouse - The Ultimate Guide",
-        author: "Nikolai Schuler",
-        platform: "Udemy",
-        cost: "Paid (~$15 on sale)",
-        topics: ["Data Modeling", "ETL"],
-        desc: "In-depth guide to dimensional modeling, Star/Snowflake schemas, SCDs, and modern ETL data warehousing.",
-        url: "https://www.classcentral.com/course/udemy-data-warehouse-the-ultimate-guide-105926"
+        title: 'Data Warehouse - The Ultimate Guide',
+        platform: 'Udemy',
+        tag: 'Data Modeling',
+        url: 'https://www.udemy.com/courses/search/?q=Data+Warehouse+The+Ultimate+Guide',
+        desc: '~9.5 hours covering dimensional modeling, Star/Snowflake schemas, and ETL processes in depth.'
       },
       {
-        title: "Mastering Azure Databricks for Data Engineers Specialization",
-        author: "Packt",
-        platform: "Coursera",
-        cost: "Subscription / Audit",
-        topics: ["Azure", "Databricks", "CI/CD"],
-        desc: "Directly aligns with the JD's Azure + Databricks mention, covering Spark pipelines, CI/CD, and governance.",
-        url: "https://www.coursera.org/specializations/packt-mastering-azure-databricks-for-data-engineers"
+        title: 'Building a Modern Data Warehouse - Data Engineering Bootcamp',
+        platform: 'Udemy',
+        tag: 'Data Modeling',
+        url: 'https://www.udemy.com/courses/search/?q=Building+a+Modern+Data+Warehouse+Data+Engineering+Bootcamp',
+        desc: '~6.5-hour hands-on alternative focused on building ETL pipelines and data models from scratch.'
       },
       {
-        title: "Data Engineering with Delta Lake on Databricks",
-        author: "Pragmatic AI Labs",
-        platform: "Coursera",
-        cost: "Subscription / Audit",
-        topics: ["Delta Lake", "Medallion"],
-        desc: "Focused course on building reliable Medallion pipelines and managing Delta Lake tables on Databricks.",
-        url: "https://www.coursera.org/learn/data-engineering-with-delta-lake-on-databricks"
+        title: 'Mastering Azure Databricks for Data Engineers (Packt Specialization)',
+        platform: 'Coursera',
+        tag: 'Azure & Databricks',
+        url: 'https://www.coursera.org/search?query=Mastering+Azure+Databricks+for+Data+Engineers',
+        desc: 'Great fit for Baker Hughes Azure + Databricks stack: Spark, pipelines, CI/CD, and governance.'
       },
       {
-        title: "Learn SQL with Databricks",
-        author: "Coursera",
-        platform: "Coursera",
-        cost: "Subscription / Audit",
-        topics: ["SQL", "Databricks"],
-        desc: "Blends advanced analytical SQL queries and query optimization directly on Spark/Databricks clusters.",
-        url: "https://www.coursera.org/learn/learn-sql-with-databricks"
+        title: 'Databricks Data Engineer Associate: Practical Guide (Packt)',
+        platform: 'Coursera',
+        tag: 'Databricks & PySpark',
+        url: 'https://www.coursera.org/search?query=Databricks+Data+Engineer+Associate+Practical+Guide',
+        desc: 'Compact 2–10 hour coverage of PySpark, Delta Lakes, performance tuning, and GitHub version control.'
       },
       {
-        title: "Databricks Free Edition",
-        author: "Databricks",
-        platform: "Practice & Labs",
-        cost: "Free",
-        topics: ["Hands-On Workspace"],
-        desc: "Free browser-based serverless Databricks workspace (no credit card required) for notebooks, Delta Lake, SQL, and Workflows.",
-        url: "https://www.databricks.com/learn/free-edition"
+        title: 'Learn SQL with Databricks',
+        platform: 'Coursera',
+        tag: 'Advanced SQL',
+        url: 'https://www.coursera.org/search?query=Learn+SQL+with+Databricks',
+        desc: '~16 hours blending advanced SQL queries and query optimization directly on Spark/Databricks.'
       },
       {
-        title: "DataLemur SQL & Python Interview Questions",
-        author: "DataLemur",
-        platform: "Practice & Labs",
-        cost: "Free / Freemium",
-        topics: ["SQL", "Python Practice"],
-        desc: "Interactive real-world SQL and Python data interview questions with instant execution and solutions.",
-        url: "https://datalemur.com/questions"
+        title: 'Data Management with Databricks: Big Data with Delta Lakes (Guided Project)',
+        platform: 'Coursera',
+        tag: 'Databricks & Delta',
+        url: 'https://www.coursera.org/search?query=Data+Management+with+Databricks+Big+Data+with+Delta+Lakes',
+        desc: 'Fast (<2 hours) interactive browser lab to get practical comfort with Delta Lake.'
+      },
+      {
+        title: 'Spark, Skew & Speed: Pipeline Performance Engineering',
+        platform: 'Coursera',
+        tag: 'Performance Tuning',
+        url: 'https://www.coursera.org/search?query=Spark+Skew+and+Speed+Pipeline+Performance+Engineering',
+        desc: 'Senior-level deep dive into debugging slow pipelines, data skew, and data quality validation.'
+      },
+      {
+        title: 'Databricks Free Edition',
+        platform: 'Hands-On Labs',
+        tag: 'Practice Sandbox',
+        url: 'https://www.databricks.com/learn/free-edition',
+        desc: 'Free browser-based serverless workspace with notebooks, SQL editor, Delta Lake, and Workflows.'
+      },
+      {
+        title: 'Databricks Academy (Free Self-Paced Courses)',
+        platform: 'Hands-On Labs',
+        tag: 'Official Training',
+        url: 'https://www.databricks.com/learn/training/home',
+        desc: 'Start with "Get Started with Databricks for Data Engineering" and "Introduction to Apache Spark".'
+      },
+      {
+        title: 'LeetCode & DataLemur SQL Practice',
+        platform: 'Hands-On Labs',
+        tag: 'SQL Drills',
+        url: 'https://datalemur.com/questions',
+        desc: 'Practice 15–20 medium/hard real-world SQL interview questions focusing on window functions & CTEs.'
       }
     ];
 
-    const INTERVIEW_QUESTIONS = [
-      // ---------------- ADVANCED SQL (4) ----------------
+    // 24 Interview Questions (6 per category)
+    const QUESTIONS = [
+      // --- ADVANCED SQL (6) ---
       {
-        id: "q1",
-        category: "Advanced SQL",
-        difficulty: "Core",
-        question: "What is the difference between ROW_NUMBER(), RANK(), and DENSE_RANK()? Show a top-N per group example.",
-        answer: `All three assign a sequential integer to rows within a partition ordered by a specified column, but they handle <strong>ties</strong> differently:<br><br>
-        &bull; <strong>ROW_NUMBER()</strong>: Always assigns unique consecutive numbers (1, 2, 3, 4), breaking ties arbitrarily.<br>
-        &bull; <strong>RANK()</strong>: Gives tied rows the same rank, then <em>skips</em> the next number(s) (1, 2, 2, 4).<br>
-        &bull; <strong>DENSE_RANK()</strong>: Gives tied rows the same rank with <em>no gaps</em> (1, 2, 2, 3).`,
-        codeLang: "sql",
-        code: `-- Find top 3 highest-ROP (Rate of Penetration) drilling runs per rig
-WITH ranked_runs AS (
-  SELECT
-    rig_id,
-    well_id,
-    avg_rop,
-    ROW_NUMBER() OVER (PARTITION BY rig_id ORDER BY avg_rop DESC) AS rn,
-    RANK()       OVER (PARTITION BY rig_id ORDER BY avg_rop DESC) AS rnk,
-    DENSE_RANK() OVER (PARTITION BY rig_id ORDER BY avg_rop DESC) AS drnk
-  FROM gold_drilling_runs
-)
-SELECT rig_id, well_id, avg_rop
-FROM ranked_runs
-WHERE drnk <= 3;`
+        id: 'q1',
+        category: 'Advanced SQL',
+        q: 'What is the difference between ROW_NUMBER(), RANK(), and DENSE_RANK()?',
+        a: 'All three assign an integer rank within a partition, but they handle ties differently: ROW_NUMBER() always gives unique sequential numbers (1, 2, 3, 4); RANK() gives tied rows the same rank and skips the next number (1, 2, 2, 4); DENSE_RANK() gives tied rows the same rank without gaps (1, 2, 2, 3).',
+        code: `SELECT well_id, rop_ft_hr,
+  ROW_NUMBER() OVER (ORDER BY rop_ft_hr DESC) AS rn,
+  RANK()       OVER (ORDER BY rop_ft_hr DESC) AS rnk,
+  DENSE_RANK() OVER (ORDER BY rop_ft_hr DESC) AS drnk
+FROM well_metrics;`
       },
       {
-        id: "q2",
-        category: "Advanced SQL",
-        difficulty: "Core",
-        question: "CTEs vs. Subqueries vs. Temp Tables — when should you use each?",
-        answer: `&bull; <strong>Subqueries</strong>: Best for simple, one-off inline filters (e.g., <code>WHERE well_id IN (SELECT ...)</code>). Hard to read when deeply nested.<br>
-        &bull; <strong>CTEs (WITH clauses)</strong>: Best for readability, breaking complex analytical logic into modular steps, and recursive queries. Evaluated per query execution.<br>
-        &bull; <strong>Temp Tables (or Cached DataFrames)</strong>: Best when an expensive intermediate result is reused multiple times across different queries in the same session, or when you need to materialize/checkpoint data to break a massive query plan.`
-      },
-      {
-        id: "q3",
-        category: "Advanced SQL",
-        difficulty: "Senior",
-        question: "How do you tune and optimize a slow analytical SQL query?",
-        answer: `1. <strong>Inspect the Execution Plan</strong>: Run <code>EXPLAIN</code> / Spark UI to spot full table scans, expensive shuffles, or Cartesian joins.<br>
-        2. <strong>Filter Early (Predicate Pushdown)</strong>: Apply <code>WHERE</code> filters on partition columns (like <code>event_date</code>) before joining.<br>
-        3. <strong>Avoid <code>SELECT *</code></strong>: Columnar formats (Parquet/Delta) only read the columns you select (column pruning).<br>
-        4. <strong>Avoid Functions on Filtered/Joined Columns</strong>: Writing <code>WHERE YEAR(ts) = 2026</code> prevents partition pruning/index usage; use <code>ts &gt;= '2026-01-01'</code> instead.<br>
-        5. <strong>Eliminate Unnecessary <code>DISTINCT</code> / <code>ORDER BY</code></strong>: Both trigger expensive global shuffles/sorts.<br>
-        6. <strong>Optimize Joins</strong>: Join on properly typed keys and broadcast small dimension tables.`
-      },
-      {
-        id: "q4",
-        category: "Advanced SQL",
-        difficulty: "Core",
-        question: "How do you deduplicate records in SQL keeping only the latest record per ID?",
-        answer: `Use <code>ROW_NUMBER()</code> partitioned by the business key (e.g., <code>sensor_id</code>) and ordered by the timestamp descending, then filter for <code>rn = 1</code>. In Databricks SQL, you can also use the concise <code>QUALIFY</code> clause.`,
-        codeLang: "sql",
-        code: `-- Standard CTE approach (works everywhere)
-WITH deduped AS (
+        id: 'q2',
+        category: 'Advanced SQL',
+        q: 'How do you deduplicate a table keeping only the latest record per entity?',
+        a: 'Use a CTE with ROW_NUMBER() partitioned by the business key (e.g., well_id) and ordered by the timestamp descending, then filter WHERE rn = 1.',
+        code: `WITH ranked AS (
   SELECT *,
-         ROW_NUMBER() OVER (
-           PARTITION BY well_id, sensor_id
-           ORDER BY event_timestamp DESC
-         ) AS rn
-  FROM bronze_sensor_events
+    ROW_NUMBER() OVER (
+      PARTITION BY well_id
+      ORDER BY event_ts DESC
+    ) AS rn
+  FROM bronze_telemetry
 )
-SELECT * EXCEPT (rn)
-FROM deduped
-WHERE rn = 1;
-
--- Databricks SQL shorthand using QUALIFY
-SELECT *
-FROM bronze_sensor_events
-QUALIFY ROW_NUMBER() OVER (
-  PARTITION BY well_id, sensor_id
-  ORDER BY event_timestamp DESC
-) = 1;`
-      },
-
-      // ---------------- PYTHON FOR DE (3) ----------------
-      {
-        id: "q5",
-        category: "Python for DE",
-        difficulty: "Core",
-        question: "Why use Python generators and chunking instead of loading everything into a list or Pandas DataFrame?",
-        answer: `Lists and Pandas DataFrames load the entire dataset into a single machine's RAM, causing <strong>Out-Of-Memory (OOM)</strong> crashes on multi-gigabyte files. <strong>Generators</strong> (<code>yield</code>) evaluate lazily one item at a time with O(1) memory, and <strong>chunking</strong> (e.g., <code>pd.read_csv(..., chunksize=50000)</code>) processes bounded batches sequentially. For truly large datasets, switch to distributed processing with PySpark.`,
-        codeLang: "python",
-        code: `import json
-
-def stream_json_lines(filepath):
-    """Memory-efficient generator for large NDJSON telemetry files."""
-    with open(filepath, "r", encoding="utf-8") as f:
-        for line in f:
-            yield json.loads(line)
-
-for record in stream_json_lines("rig_telemetry.ndjson"):
-    if record.get("torque", 0) > 25000:
-        process_alert(record)`
+SELECT * FROM ranked WHERE rn = 1;`
       },
       {
-        id: "q6",
-        category: "Python for DE",
-        difficulty: "Senior",
-        question: "How do you design production-ready Python ETL code?",
-        answer: `&bull; <strong>Modularity</strong>: Separate Extract, Transform, and Load into pure, testable functions rather than one giant notebook cell.<br>
-        &bull; <strong>Idempotency</strong>: Running the pipeline twice for the same date should produce the exact same result (e.g., using overwrite-by-partition or Delta <code>MERGE</code>).<br>
-        &bull; <strong>Structured Logging &amp; Error Handling</strong>: Use Python's <code>logging</code> module (not <code>print</code>), catch specific exceptions, and log row counts/run IDs.<br>
-        &bull; <strong>Config-Driven</strong>: Pass environment paths, dates, and table names as parameters/widgets rather than hardcoding.<br>
-        &bull; <strong>Unit Testing</strong>: Test transformation logic with <code>pytest</code> and small mock DataFrames in CI/CD.`
+        id: 'q3',
+        category: 'Advanced SQL',
+        q: 'Explain the difference between WHERE and HAVING clauses.',
+        a: 'WHERE filters individual rows BEFORE grouping/aggregation happens. HAVING filters grouped results AFTER GROUP BY and aggregate functions (COUNT, SUM, AVG) are computed. Always push row-level filters into WHERE first for better performance.',
+        code: `SELECT rig_id, AVG(rop_ft_hr) AS avg_rop
+FROM drilling_logs
+WHERE status = 'ACTIVE'          -- Row-level filter first
+GROUP BY rig_id
+HAVING AVG(rop_ft_hr) > 120;     -- Group-level filter after`
       },
       {
-        id: "q7",
-        category: "Python for DE",
-        difficulty: "Core",
-        question: "How do you handle nested JSON and schema drift in Python/PySpark?",
-        answer: `In PySpark, avoid relying on <code>inferSchema=True</code> in production (it scans the whole file and can guess wrong types). Instead, define an explicit <code>StructType</code> schema, use <code>explode()</code> to flatten arrays, and dot-notation (<code>col("payload.sensor.rop")</code>) for nested structs. For unexpected new fields (schema drift), use Databricks Auto Loader's <code>_rescued_data</code> column or controlled Delta Lake schema evolution.`
+        id: 'q4',
+        category: 'Advanced SQL',
+        q: 'How do LEAD() and LAG() work, and when are they useful in telemetry data?',
+        a: 'LAG() accesses a column value from a previous row in the same partition, while LEAD() accesses the next row—without a costly self-join. In Corva drilling telemetry, they are ideal for calculating time deltas or depth changes between consecutive sensor readings.',
+        code: `SELECT well_id, event_ts, bit_depth,
+  bit_depth - LAG(bit_depth) OVER (
+    PARTITION BY well_id ORDER BY event_ts
+  ) AS depth_delta
+FROM silver_telemetry;`
+      },
+      {
+        id: 'q5',
+        category: 'Advanced SQL',
+        q: 'How do you optimize a slow-running analytical SQL query?',
+        a: 'Inspect the EXPLAIN plan first. Avoid SELECT * (especially on columnar Parquet/Delta tables), filter early (predicate pushdown), avoid wrapping indexed/partitioned columns in functions inside WHERE, replace correlated subqueries with CTEs/joins, and ensure join keys have matching data types.',
+        code: `-- Bad: prevents partition pruning
+WHERE YEAR(event_date) = 2026
+
+-- Good: enables partition pruning
+WHERE event_date >= '2026-01-01' AND event_date < '2027-01-01'`
+      },
+      {
+        id: 'q6',
+        category: 'Advanced SQL',
+        q: 'How do NULL values behave in SQL comparisons, joins, and aggregates?',
+        a: 'NULL represents an unknown value, so NULL = NULL evaluates to UNKNOWN (not TRUE). Use IS NULL / IS NOT NULL. Aggregate functions like COUNT(col), SUM(col), and AVG(col) ignore NULLs, whereas COUNT(*) counts all rows. Use COALESCE(col, 0) to supply safe defaults.',
+        code: `SELECT well_id,
+  COUNT(*) AS total_rows,
+  COUNT(wob) AS non_null_wob,
+  COALESCE(AVG(wob), 0) AS safe_avg_wob
+FROM silver_telemetry
+GROUP BY well_id;`
       },
 
-      // ---------------- PYSPARK (5) ----------------
+      // --- PYSPARK & SPARK ARCHITECTURE (6) ---
       {
-        id: "q8",
-        category: "PySpark",
-        difficulty: "Core",
-        question: "Explain Spark Architecture (Driver, Executors, Cluster Manager) and Lazy Evaluation.",
-        answer: `&bull; <strong>Driver</strong>: The brain of the Spark app. Runs <code>SparkSession</code>, builds the logical/physical execution plan (DAG), and schedules tasks.<br>
-        &bull; <strong>Cluster Manager</strong>: Allocates resources (YARN, Kubernetes, or Databricks).<br>
-        &bull; <strong>Executors</strong>: Worker JVMs that execute tasks in parallel on data partitions and hold cached data in memory.<br><br>
-        <strong>Lazy Evaluation</strong>: <em>Transformations</em> (<code>select</code>, <code>filter</code>, <code>join</code>) do not execute immediately—they only build a DAG. Execution only triggers when an <em>Action</em> (<code>count</code>, <code>show</code>, <code>write</code>) is called. This lets Spark's Catalyst Optimizer combine filters and prune columns before touching disk.`
+        id: 'q7',
+        category: 'PySpark & Spark',
+        q: 'Explain Spark Architecture: Driver vs. Executors.',
+        a: 'The Driver is the brain of the Spark application—it runs your main() script, builds the logical/physical execution plan (DAG), and schedules tasks. Executors are worker processes on cluster nodes that actually execute tasks on data partitions, cache data in memory, and report status back to the Driver.',
+        code: `# Driver coordinates; transformations run distributed on Executors
+df = spark.read.table("bronze_telemetry")
+agg_df = df.filter("wob > 0").groupBy("well_id").avg("rop")`
       },
       {
-        id: "q9",
-        category: "PySpark",
-        difficulty: "Core",
-        question: "Narrow vs. Wide Transformations — what is a Shuffle and why is it expensive?",
-        answer: `&bull; <strong>Narrow Transformations</strong> (<code>filter</code>, <code>select</code>, <code>withColumn</code>): Each input partition contributes to at most one output partition. No data moves across the network.<br>
-        &bull; <strong>Wide Transformations</strong> (<code>groupBy</code>, <code>join</code>, <code>distinct</code>, <code>repartition</code>): Data from multiple partitions must be redistributed across executors by key. This movement is a <strong>Shuffle</strong>.<br><br>
-        <strong>Why Shuffles are expensive</strong>: They involve disk I/O (writing shuffle files), serialization/deserialization, and heavy network transfer across cluster nodes.`
-      },
-      {
-        id: "q10",
-        category: "PySpark",
-        difficulty: "Core",
-        question: "Explain Broadcast Joins in PySpark and when to use them.",
-        answer: `When joining a massive fact table (e.g., billions of sensor readings) with a small dimension table (e.g., 500 wells, &lt;10MB–100MB), a normal Sort-Merge Join shuffles both tables. A <strong>Broadcast Join</strong> sends a copy of the small table to every executor's memory so the join happens locally with <strong>zero shuffle</strong> of the large table.`,
-        codeLang: "python",
-        code: `from pyspark.sql.functions import broadcast
+        id: 'q8',
+        category: 'PySpark & Spark',
+        q: 'What is Lazy Evaluation in Spark (Transformations vs. Actions)?',
+        a: 'Transformations (filter, select, groupBy, join) do NOT execute immediately; they build an optimized execution plan (DAG). Execution only triggers when an Action (count, show, collect, write) is called. This lets Spark Catalyst optimize the whole pipeline (e.g., predicate pushdown) before touching data.',
+        code: `# Transformations (Lazy - instant, no data read yet)
+clean_df = df.filter(F.col("rop") > 0).select("well_id", "rop")
 
-# Broadcast the small dim_wells table to avoid shuffling fact_telemetry
-enriched_df = fact_telemetry.join(
-    broadcast(dim_wells),
-    on="well_id",
-    how="left"
+# Action (Triggers actual distributed execution)
+clean_df.write.format("delta").mode("overwrite").saveAsTable("silver_rop")`
+      },
+      {
+        id: 'q9',
+        category: 'PySpark & Spark',
+        q: 'What is a Shuffle in Spark, and why is it expensive?',
+        a: 'A shuffle is the redistribution of data across cluster nodes over the network—triggered by wide transformations like groupBy, join, distinct, or repartition. It is expensive because it involves disk I/O, serialization, and network transfer. Minimize shuffles by filtering early and using Broadcast Joins.',
+        code: `# Narrow transformation (no shuffle): filter, select, withColumn
+# Wide transformation (causes shuffle): groupBy, join, orderBy
+df.filter("status = 'ACTIVE'").groupBy("rig_id").count()`
+      },
+      {
+        id: 'q10',
+        category: 'PySpark & Spark',
+        q: 'When and how should you use a Broadcast Join in PySpark?',
+        a: 'Use a Broadcast Join when joining a huge Fact table with a small Dimension table (e.g., < 10–50 MB). Spark sends a copy of the small table to every Executor, eliminating the expensive shuffle of the large table.',
+        code: `from pyspark.sql import functions as F
+
+result = fact_telemetry.join(
+  F.broadcast(dim_wells),
+  on="well_id",
+  how="left"
 )`
       },
       {
-        id: "q11",
-        category: "PySpark",
-        difficulty: "Senior",
-        question: "What is Data Skew in Spark, how do you spot it, and how do you fix it?",
-        answer: `<strong>Data Skew</strong> happens when a few keys (e.g., <code>well_id = NULL</code> or one hyper-active rig) hold a disproportionate amount of data, causing 199 tasks to finish in 2 seconds while 1 task runs for 40 minutes or crashes with OOM.<br><br>
-        <strong>How to spot it</strong>: In the Spark UI &rarr; Stages tab, look at Task Metrics (Max duration / Max shuffle read size is orders of magnitude larger than the Median).<br>
-        <strong>How to fix it</strong>:<br>
-        1. Enable <strong>AQE (Adaptive Query Execution)</strong>: <code>spark.sql.adaptive.skewJoin.enabled = true</code> (enabled by default in modern Databricks).<br>
-        2. Filter out or isolate <code>NULL</code> keys before joining.<br>
-        3. Use a <strong>Broadcast Join</strong> if one side is small.<br>
-        4. <strong>Salting</strong>: Append a random salt (0–N) to skewed keys to spread them across partitions.`
+        id: 'q11',
+        category: 'PySpark & Spark',
+        q: 'Why should you avoid Python UDFs in PySpark?',
+        a: 'Standard Python UDFs force Spark to serialize rows out of the JVM into a Python worker process row-by-row, bypassing the Catalyst optimizer and Tungsten engine. Always prefer built-in pyspark.sql.functions; if custom Python is unavoidable, use Pandas (Vectorized) UDFs.',
+        code: `# Preferred: Native Spark function (runs in JVM, Catalyst-optimized)
+df = df.withColumn("rop_m_hr", F.col("rop_ft_hr") * F.lit(0.3048))`
       },
       {
-        id: "q12",
-        category: "PySpark",
-        difficulty: "Senior",
-        question: "Why should you avoid Python UDFs in PySpark and what should you use instead?",
-        answer: `Spark runs on the <strong>JVM</strong>. A standard Python UDF forces Spark to serialize every row out of the JVM, send it to a separate Python worker process, execute row-by-row, and serialize it back—destroying performance and blinding the Catalyst Optimizer.<br><br>
-        <strong>Alternatives (in priority order)</strong>:<br>
-        1. Built-in <code>pyspark.sql.functions</code> (runs natively in JVM/Photon).<br>
-        2. Spark SQL expressions (<code>expr()</code>).<br>
-        3. <strong>Pandas UDFs (Vectorized UDFs)</strong> using Apache Arrow if custom Python libraries are strictly required.`
+        id: 'q12',
+        category: 'PySpark & Spark',
+        q: 'What is Data Skew in Spark, and how do you fix it?',
+        a: 'Data skew occurs when one key (e.g., a null key or one super-active rig) has far more rows than others, causing one task/executor to straggle while others sit idle. Fixes: enable Adaptive Query Execution (AQE), filter/handle null keys, use Broadcast Joins, or apply key salting.',
+        code: `# Enable Adaptive Query Execution (on by default in modern Databricks)
+spark.conf.set("spark.sql.adaptive.enabled", "true")
+spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")`
       },
 
-      // ---------------- DATABRICKS & DELTA LAKE (5) ----------------
+      // --- DATABRICKS & DELTA LAKE (6) ---
       {
-        id: "q13",
-        category: "Databricks & Delta Lake",
-        difficulty: "Core",
-        question: "What is Delta Lake and how does it add ACID transactions to a Data Lake?",
-        answer: `Plain Data Lakes (Parquet/CSV on cloud storage) lack atomic writes—if a job fails halfway, you get corrupted partial files. <strong>Delta Lake</strong> is an open-source storage layer on top of Parquet that adds a <strong>Transaction Log (<code>_delta_log</code>)</strong> containing ordered JSON commit files and Parquet checkpoints.<br><br>
-        Using Optimistic Concurrency Control, readers always see a consistent snapshot of the table while writers atomically commit new Parquet files, providing full <strong>ACID transactions</strong>, time travel, and upserts.`
+        id: 'q13',
+        category: 'Databricks & Delta',
+        q: 'What is Delta Lake, and how does it improve on plain Parquet files?',
+        a: 'Delta Lake is an open-source storage layer on top of Parquet that adds a JSON transaction log (_delta_log). Unlike raw Parquet, Delta provides ACID transactions, Time Travel, Schema Enforcement/Evolution, and efficient UPDATE/DELETE/MERGE (upsert) operations.',
+        code: `-- Delta table creation in Databricks SQL
+CREATE TABLE IF NOT EXISTS silver_telemetry (
+  well_id STRING,
+  event_ts TIMESTAMP,
+  rop DOUBLE
+) USING DELTA;`
       },
       {
-        id: "q14",
-        category: "Databricks & Delta Lake",
-        difficulty: "Core",
-        question: "Explain the Medallion Architecture (Bronze, Silver, Gold) with an energy-tech example.",
-        answer: `&bull; <strong>Bronze (Raw)</strong>: Append-only, unmodified raw data ingested from sources (e.g., raw JSON drilling telemetry from Corva/rigs) + audit columns (<code>ingestion_ts</code>). Acts as an immutable replayable archive.<br>
-        &bull; <strong>Silver (Cleaned &amp; Conformed)</strong>: Filtered, deduplicated, type-cast, and joined data with quality checks applied (e.g., valid sensor readings linked to well metadata).<br>
-        &bull; <strong>Gold (Business-Ready)</strong>: Aggregated Star Schema tables tailored for BI dashboards, executives, or ML/AI models (e.g., <code>fact_daily_rig_efficiency</code>).`
+        id: 'q14',
+        category: 'Databricks & Delta',
+        q: 'Explain the Medallion Architecture (Bronze, Silver, Gold).',
+        a: 'Bronze stores raw, immutable source data as-is for full auditability and replay. Silver cleans, deduplicates, enforces schemas, and conforms data into queryable entities. Gold builds business-ready aggregates and Star Schema tables optimized for BI dashboards and ML.',
+        code: `-- Bronze (raw JSON/CSV) -> Silver (cleaned/deduped) -> Gold (KPIs)
+-- Each layer is stored as Delta tables for ACID reliability.`
       },
       {
-        id: "q15",
-        category: "Databricks & Delta Lake",
-        difficulty: "Senior",
-        question: "How do MERGE (Upsert), Time Travel, OPTIMIZE, and VACUUM work in Delta Lake?",
-        answer: `&bull; <strong>MERGE</strong>: Atomically performs inserts, updates, and deletes in one statement (ideal for SCDs and idempotent pipelines).<br>
-        &bull; <strong>Time Travel</strong>: Query or restore historical versions of a table via version number or timestamp.<br>
-        &bull; <strong>OPTIMIZE</strong>: Compacts many small Parquet files into larger, read-efficient files (solving the "small file problem"), optionally co-locating data with <code>ZORDER BY</code> or <strong>Liquid Clustering</strong>.<br>
-        &bull; <strong>VACUUM</strong>: Permanently deletes unreferenced old Parquet files older than the retention threshold (default 7 days) to save storage costs.`,
-        codeLang: "sql",
-        code: `-- 1. Upsert (MERGE)
-MERGE INTO silver_wells AS target
-USING staging_wells AS src
-ON target.well_id = src.well_id
+        id: 'q15',
+        category: 'Databricks & Delta',
+        q: 'How does Delta Lake MERGE (upsert) work?',
+        a: 'MERGE INTO atomically compares a source DataFrame/table against a target Delta table on a join key: it updates matching rows and inserts new rows in a single ACID transaction—essential for incremental pipelines and deduplication.',
+        code: `MERGE INTO silver_telemetry AS target
+USING staged_updates AS source
+ON target.well_id = source.well_id AND target.event_ts = source.event_ts
 WHEN MATCHED THEN UPDATE SET *
-WHEN NOT MATCHED THEN INSERT *;
+WHEN NOT MATCHED THEN INSERT *;`
+      },
+      {
+        id: 'q16',
+        category: 'Databricks & Delta',
+        q: 'What is Delta Time Travel and when would you use it?',
+        a: 'Because Delta keeps previous Parquet snapshots referenced in _delta_log, you can query or restore older table versions by version number or timestamp. It is great for auditing, reproducing ML experiments, or rolling back accidental bad writes.',
+        code: `-- Query a previous version
+SELECT * FROM silver_telemetry VERSION AS OF 3;
 
--- 2. Time Travel
-SELECT * FROM silver_wells VERSION AS OF 12;
-
--- 3. Maintenance
-OPTIMIZE silver_wells ZORDER BY (rig_id, event_date);
-VACUUM silver_wells RETAIN 168 HOURS;`
+-- Roll back a bad pipeline run
+RESTORE TABLE silver_telemetry TO VERSION AS OF 3;`
       },
       {
-        id: "q16",
-        category: "Databricks & Delta Lake",
-        difficulty: "Core",
-        question: "Schema Enforcement vs. Schema Evolution in Delta Lake — when do you use each?",
-        answer: `&bull; <strong>Schema Enforcement (Default)</strong>: Rejects writes whose columns or data types don't match the target table, preventing silent data corruption.<br>
-        &bull; <strong>Schema Evolution (<code>mergeSchema = true</code>)</strong>: Automatically adds new columns from incoming data to the target table.<br><br>
-        <strong>Best Practice</strong>: Allow controlled Schema Evolution in <strong>Bronze</strong> (to absorb upstream API/sensor additions without breaking ingestion), but enforce strict <strong>Schema Enforcement</strong> in <strong>Silver/Gold</strong> so downstream BI dashboards and ML models never break unexpectedly.`
+        id: 'q17',
+        category: 'Databricks & Delta',
+        q: 'What do OPTIMIZE, ZORDER / Liquid Clustering, and VACUUM do?',
+        a: 'OPTIMIZE compacts many small Parquet files into larger, read-efficient files (solving the small-file problem). ZORDER (or newer Liquid Clustering) co-locates related data to speed up filtered queries. VACUUM permanently deletes old unreferenced files past the retention window (default 7 days) to save storage costs.',
+        code: `OPTIMIZE silver_telemetry ZORDER BY (well_id, event_date);
+VACUUM silver_telemetry RETAIN 168 HOURS;`
       },
       {
-        id: "q17",
-        category: "Databricks & Delta Lake",
-        difficulty: "Senior",
-        question: "How do you design, schedule, and debug Databricks Workflows (Jobs) in production?",
-        answer: `&bull; <strong>Compute</strong>: Always use ephemeral <strong>Job Clusters</strong> (or Serverless) instead of All-Purpose clusters to cut compute costs by 50%+.<br>
-        &bull; <strong>DAG Design</strong>: Break pipelines into modular tasks (Bronze &rarr; Silver &rarr; Quality Check &rarr; Gold) with clear dependencies.<br>
-        &bull; <strong>Reliability</strong>: Configure automatic retries with backoff, timeout thresholds, and failure notifications (email/Slack/Teams).<br>
-        &bull; <strong>Debugging</strong>: Inspect task run history, Spark UI (stages/executors), driver logs, and use parameterized widgets so failed dates can be cleanly backfilled.`
-      },
-
-      // ---------------- DATA MODELING & QUALITY (4) ----------------
-      {
-        id: "q18",
-        category: "Data Modeling & Quality",
-        difficulty: "Core",
-        question: "OLTP vs. OLAP — why don't we run heavy analytics directly on transactional application databases?",
-        answer: `&bull; <strong>OLTP (Online Transaction Processing)</strong>: Powers live apps (like Corva). Row-oriented, highly normalized (3NF), optimized for thousands of fast, concurrent single-row inserts/updates.<br>
-        &bull; <strong>OLAP (Online Analytical Processing)</strong>: Powers analytics/BI (like Databricks/Delta). Columnar storage, denormalized (Star Schema), optimized for scanning millions of rows and aggregating metrics.<br><br>
-        Running heavy analytical scans on an OLTP database locks tables, exhausts CPU/I/O, and degrades performance for live app users.`
-      },
-      {
-        id: "q19",
-        category: "Data Modeling & Quality",
-        difficulty: "Core",
-        question: "Explain Star Schema vs. Snowflake Schema, and Fact vs. Dimension tables.",
-        answer: `&bull; <strong>Fact Tables</strong>: Store quantitative, measurable events/metrics (e.g., <code>rop</code>, <code>torque</code>, <code>fuel_used</code>) plus foreign keys to dimensions. Usually very tall (millions/billions of rows).<br>
-        &bull; <strong>Dimension Tables</strong>: Store descriptive context ("who, what, where, when" — e.g., <code>dim_well</code>, <code>dim_rig</code>, <code>dim_date</code>). Usually wide with fewer rows.<br><br>
-        &bull; <strong>Star Schema</strong>: Denormalized dimensions directly connected to the Fact table. Fewer joins &rarr; <strong>faster queries &amp; simpler BI</strong> (preferred in modern Lakehouses).<br>
-        &bull; <strong>Snowflake Schema</strong>: Dimensions are normalized into sub-dimensions (e.g., <code>dim_well</code> &rarr; <code>dim_field</code> &rarr; <code>dim_basin</code>). Saves storage but requires more joins.`
-      },
-      {
-        id: "q20",
-        category: "Data Modeling & Quality",
-        difficulty: "Senior",
-        question: "Explain Slowly Changing Dimensions (SCD Type 1 vs. Type 2) and how to implement SCD Type 2 in Delta Lake.",
-        answer: `&bull; <strong>SCD Type 1 (Overwrite)</strong>: Overwrites the old attribute with the new value. No history is kept (good for fixing typos).<br>
-        &bull; <strong>SCD Type 2 (Full History)</strong>: Tracks historical changes by keeping the old row closed and inserting a new active row. Uses a <strong>surrogate key</strong>, <code>effective_start_date</code>, <code>effective_end_date</code>, and <code>is_current</code> flag.<br><br>
-        <strong>Delta Lake Implementation</strong>: Use a <code>MERGE</code> statement where matched active records with changed attributes have <code>is_current = false</code> and <code>effective_end_date = current_timestamp()</code> updated, while the new version is inserted with <code>is_current = true</code>.`
-      },
-      {
-        id: "q21",
-        category: "Data Modeling & Quality",
-        difficulty: "Senior",
-        question: "How do you build data quality checks and 'AI-ready data foundations' into a pipeline?",
-        answer: `<strong>Data Quality Checks</strong> (automated between Bronze &rarr; Silver &rarr; Gold):<br>
-        &bull; <strong>Completeness &amp; Validity</strong>: Null checks on primary keys, range checks (e.g., <code>depth_ft &gt;= 0</code>), schema enforcement.<br>
-        &bull; <strong>Uniqueness &amp; Reconciliation</strong>: Duplicate detection and source-to-target row-count/sum checks.<br>
-        &bull; <strong>Quarantine Pattern</strong>: Route bad records to a dead-letter/quarantine table with error reasons instead of silently dropping them or crashing the entire batch.<br><br>
-        <strong>AI-Ready Data Foundations</strong>: Clean, deduplicated Gold tables with clear <strong>data lineage</strong>, <strong>Unity Catalog</strong> access governance, documented business definitions, and consistent feature freshness so ML/AI models train on trustworthy data.`
+        id: 'q18',
+        category: 'Databricks & Delta',
+        q: 'How do Databricks Workflows (Lakeflow Jobs) orchestrate production pipelines?',
+        a: 'Workflows let you chain multiple notebooks, SQL queries, or Python scripts into a DAG with task dependencies (e.g., run Silver only if Bronze succeeds), automated retries, email/Slack failure alerts, parameterized runs, and job clusters that spin down immediately after completion to save cost.',
+        code: `# Pass parameters into Databricks notebooks via dbutils.widgets
+dbutils.widgets.text("run_date", "2026-12-20")
+run_date = dbutils.widgets.get("run_date")`
       },
 
-      // ---------------- SWE-TO-DE & BEHAVIORAL (3) ----------------
+      // --- DATA MODELING, QUALITY & SWE-TO-DE (6) ---
       {
-        id: "q22",
-        category: "SWE-to-DE & Behavioral",
-        difficulty: "Senior",
-        question: "\"You come from a software dev background (Corva apps) with limited PySpark/Databricks experience. Why should we hire you for a Senior Data Engineer role?\"",
-        answer: `<strong>Recommended 3-Part Framing</strong>:<br>
-        1. <strong>Modern Data Engineering IS Software Engineering</strong>: "I already bring production engineering discipline—modular code, OOP, Git/PR reviews, Agile delivery, and AI-assisted development with GitHub Copilot. Writing maintainable, testable pipelines is second nature to me."<br>
-        2. <strong>Baker Hughes Domain Advantage</strong>: "Building apps on Corva means I already understand Baker Hughes' energy-tech domain, how operational data is generated, and what internal stakeholders care about—cutting onboarding time dramatically."<br>
-        3. <strong>Proven Fast Ramp</strong>: "To prepare for this transition, I've already built an end-to-end Bronze &rarr; Silver &rarr; Gold Delta Lake pipeline in Databricks Free Edition using PySpark and SQL, and I'm excited to deepen that expertise on production workloads."`
+        id: 'q19',
+        category: 'Data Modeling & Quality',
+        q: 'Compare Star Schema vs. Snowflake Schema (Fact vs. Dimension tables).',
+        a: 'A Star Schema has a central Fact table (numeric measurements like ROP, depth, cost + foreign keys) surrounded by denormalized Dimension tables (descriptive context like Well, Rig, Date). A Snowflake Schema further normalizes dimensions into sub-tables. Star Schema is preferred in analytics because it requires fewer joins and runs faster.',
+        code: `-- Star Schema Query: 1 Fact + 2 Dimensions
+SELECT d.calendar_date, w.basin_name, AVG(f.rop_ft_hr)
+FROM fact_drilling f
+JOIN dim_well w ON f.well_sk = w.well_sk
+JOIN dim_date d ON f.date_sk = d.date_sk
+GROUP BY d.calendar_date, w.basin_name;`
       },
       {
-        id: "q23",
-        category: "SWE-to-DE & Behavioral",
-        difficulty: "Senior",
-        question: "How do you handle technical criticism or disagreements on data architecture choices?",
-        answer: `<em>(Directly tied to the JD: "Explain the thinking behind design choices and approach technical criticism and suggestions with humility")</em><br><br>
-        &bull; <strong>Separate Ego from Design</strong>: Treat architecture reviews as a shared goal to build the most reliable, cost-effective pipeline—not a personal critique.<br>
-        &bull; <strong>Lead with Trade-offs</strong>: Clearly articulate the 'why' behind your proposal (latency, cost, maintainability, schema flexibility).<br>
-        &bull; <strong>Listen &amp; Validate with Data</strong>: Ask clarifying questions about the reviewer's concerns. If there's a debate (e.g., partitioning strategy or join approach), propose a quick benchmark in Databricks so data—not opinions—decides.`
+        id: 'q20',
+        category: 'Data Modeling & Quality',
+        q: 'Explain Slowly Changing Dimensions: SCD Type 1 vs. SCD Type 2.',
+        a: 'SCD Type 1 overwrites the old attribute value (no history kept—good for fixing typos). SCD Type 2 preserves full historical changes by expiring the old row (setting effective_end_date and is_current = false) and inserting a new current row—critical when a rig changes operator or basin over time.',
+        code: `-- SCD Type 2 columns in dim_rig
+rig_sk BIGINT, rig_id STRING, operator_name STRING,
+effective_start_date DATE, effective_end_date DATE, is_current BOOLEAN`
       },
       {
-        id: "q24",
-        category: "SWE-to-DE & Behavioral",
-        difficulty: "Senior",
-        question: "How would you design an analytics pipeline for an operational app like Corva?",
-        answer: `Walk through an end-to-end Lakehouse architecture:<br>
-        1. <strong>Ingestion (Bronze)</strong>: Stream or batch-land raw JSON telemetry/app events into cloud storage (Azure ADLS) and ingest via Databricks Auto Loader into a raw Bronze Delta table.<br>
-        2. <strong>Transformation &amp; Quality (Silver)</strong>: Flatten nested JSON in PySpark, deduplicate sensor events, enforce schema, quarantine malformed payloads, and upsert via Delta <code>MERGE</code>.<br>
-        3. <strong>Serving (Gold)</strong>: Model into a Star Schema (<code>dim_well</code>, <code>dim_rig</code>, <code>fact_drilling_metrics</code>) optimized with Liquid Clustering/Z-Order for fast Power BI dashboards and AI/ML predictive maintenance models.<br>
-        4. <strong>Ops</strong>: Orchestrate via Databricks Workflows with monitoring, retries, and Unity Catalog governance.`
+        id: 'q21',
+        category: 'Data Modeling & Quality',
+        q: 'What Data Quality checks should a Senior Data Engineer build into a pipeline?',
+        a: 'Check 5 dimensions before promoting Silver to Gold: (1) Schema validation, (2) Null/Completeness checks on critical keys, (3) Uniqueness/Deduplication, (4) Value range validity (e.g., negative depth or impossible RPM), and (5) Row-count reconciliation between source and target.',
+        code: `# Simple PySpark data quality gate
+null_wells = df.filter(F.col("well_id").isNull()).count()
+if null_wells > 0:
+    raise ValueError(f"DQ Failed: {null_wells} rows missing well_id")`
+      },
+      {
+        id: 'q22',
+        category: 'Data Modeling & Quality',
+        q: 'What is Idempotency in data pipelines and why does it matter?',
+        a: 'An idempotent pipeline produces the exact same output even if re-run multiple times for the same date/batch (e.g., after a failure). Achieve idempotency using Delta MERGE, partition overwrite (replaceWhere), or deterministic deduplication—never blind append without safeguards.',
+        code: `# Idempotent partition overwrite in PySpark
+(df.write.format("delta")
+   .mode("overwrite")
+   .option("replaceWhere", "event_date = '2026-12-20'")
+   .saveAsTable("silver_telemetry"))`
+      },
+      {
+        id: 'q23',
+        category: 'Data Modeling & Quality',
+        q: 'How do you handle Schema Evolution when upstream JSON/API payloads change?',
+        a: 'In Bronze, use Delta mergeSchema (or Auto Loader schema evolution) so new columns do not break ingestion. In Silver/Gold, enforce strict schema contracts and alert engineers when breaking changes (like renamed columns or type changes) occur.',
+        code: `# Allow safe additive schema evolution in Bronze
+(df.write.format("delta")
+   .mode("append")
+   .option("mergeSchema", "true")
+   .saveAsTable("bronze_telemetry"))`
+      },
+      {
+        id: 'q24',
+        category: 'Data Modeling & Quality',
+        q: 'How does your Corva Software Developer background make you a strong Senior Data Engineer?',
+        a: 'Frame it around engineering rigor + domain context: you already write clean, testable, modular code with GitHub PRs and Agile practices, you understand how upstream Corva apps generate drilling data, and you can bridge application teams and analytics teams to build reliable, maintainable data products.',
+        code: `// Interview Pitch Formula:
+// 1. SWE Rigor (Git, modularity, testing, Copilot)
+// 2. Domain Edge (Corva drilling telemetry & Baker Hughes workflows)
+// 3. Hands-on Proof (Built Bronze->Silver->Gold pipeline in Databricks)`
       }
     ];
 
-    const CHEATSHEETS = [
+    // Syntax Cheat Sheets
+    const CHEAT_SHEETS = [
       {
-        title: "1. Essential SQL Window Functions & Deduplication",
-        lang: "sql",
-        code: `-- Running total, previous row (LAG), and top-1 deduplication
-WITH ranked_telemetry AS (
+        id: 'cs-sql',
+        title: 'Advanced SQL Cheat Sheet',
+        badge: 'SQL',
+        code: `-- 1. CTE + Deduplication with ROW_NUMBER()
+WITH latest_readings AS (
   SELECT
     well_id,
-    event_date,
-    drilled_ft,
-    SUM(drilled_ft) OVER (
-      PARTITION BY well_id ORDER BY event_date
-      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-    ) AS cumulative_depth_ft,
-    LAG(drilled_ft) OVER (
-      PARTITION BY well_id ORDER BY event_date
-    ) AS prev_day_ft,
-    ROW_NUMBER() OVER (
-      PARTITION BY well_id, event_date ORDER BY updated_at DESC
-    ) AS rn
-  FROM silver_drilling_daily
+    event_ts,
+    rop_ft_hr,
+    ROW_NUMBER() OVER (PARTITION BY well_id ORDER BY event_ts DESC) AS rn
+  FROM bronze_telemetry
+  WHERE rop_ft_hr IS NOT NULL
 )
-SELECT well_id, event_date, drilled_ft, cumulative_depth_ft, prev_day_ft
-FROM ranked_telemetry
-WHERE rn = 1;`
+SELECT well_id, event_ts, rop_ft_hr
+FROM latest_readings
+WHERE rn = 1;
+
+-- 2. Running Total & Moving Average (Window Frame)
+SELECT
+  well_id,
+  event_date,
+  daily_footage,
+  SUM(daily_footage) OVER (
+    PARTITION BY well_id
+    ORDER BY event_date
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS cumulative_footage,
+  AVG(daily_footage) OVER (
+    PARTITION BY well_id
+    ORDER BY event_date
+    ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+  ) AS rolling_7d_avg
+FROM gold_daily_well_kpis;`
       },
       {
-        title: "2. Essential PySpark DataFrame Transformations & Broadcast Join",
-        lang: "python",
+        id: 'cs-pyspark',
+        title: 'PySpark DataFrame API Cheat Sheet',
+        badge: 'PySpark',
         code: `from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-# Read, filter, transform, and deduplicate
-win_spec = Window.partitionBy("well_id", "sensor_id").orderBy(F.col("event_ts").desc())
+# Read Delta table
+df = spark.read.table("bronze_telemetry")
 
-clean_df = (
-    spark.read.table("bronze_telemetry")
-    .filter(F.col("well_id").isNotNull() & (F.col("rop") >= 0))
-    .withColumn("event_date", F.to_date("event_ts"))
-    .withColumn("rn", F.row_number().over(win_spec))
-    .filter(F.col("rn") == 1)
-    .drop("rn")
+# Filter, cast, derive columns
+silver_df = (
+    df.filter((F.col("well_id").isNotNull()) & (F.col("rop_ft_hr") >= 0))
+      .withColumn("event_date", F.to_date("event_ts"))
+      .withColumn("rop_m_hr", F.round(F.col("rop_ft_hr") * 0.3048, 2))
 )
 
-# Broadcast join with small dimension table (avoids shuffle)
-dim_wells = spark.read.table("silver_dim_wells")
-enriched_df = clean_df.join(F.broadcast(dim_wells), on="well_id", how="left")
+# Deduplicate using Window
+w = Window.partitionBy("well_id", "event_ts").orderBy(F.col("ingested_at").desc())
+dedup_df = silver_df.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn")
 
-# Aggregate for Gold layer
-gold_df = enriched_df.groupBy("rig_name", "event_date").agg(
-    F.round(F.avg("rop"), 2).alias("avg_rop"),
-    F.max("torque").alias("max_torque"),
-    F.count("*").alias("reading_count")
-)`
+# Broadcast Join with small dimension table
+dim_wells = spark.read.table("dim_wells")
+enriched_df = dedup_df.join(F.broadcast(dim_wells), on="well_id", how="left")
+
+# GroupBy & Aggregate
+gold_df = enriched_df.groupBy("basin_name", "event_date").agg(
+    F.count("*").alias("reading_count"),
+    F.round(F.avg("rop_ft_hr"), 2).alias("avg_rop"),
+    F.max("rop_ft_hr").alias("max_rop")
+)
+
+# Write to Delta
+gold_df.write.format("delta").mode("overwrite").saveAsTable("gold_basin_kpis")`
       },
       {
-        title: "3. Essential Delta Lake Commands (MERGE, Time Travel, OPTIMIZE, VACUUM)",
-        lang: "sql",
-        code: `-- Idempotent Upsert (MERGE)
-MERGE INTO silver_drilling_daily AS t
-USING staging_drilling_daily AS s
-ON t.well_id = s.well_id AND t.event_date = s.event_date
-WHEN MATCHED AND s.updated_at > t.updated_at THEN
-  UPDATE SET t.drilled_ft = s.drilled_ft, t.updated_at = s.updated_at
+        id: 'cs-delta',
+        title: 'Delta Lake & Medallion Commands Cheat Sheet',
+        badge: 'Delta Lake',
+        code: `-- 1. Upsert (MERGE) into Silver Delta Table
+MERGE INTO silver_telemetry AS t
+USING staged_telemetry AS s
+ON t.well_id = s.well_id AND t.event_ts = s.event_ts
+WHEN MATCHED THEN
+  UPDATE SET t.rop_ft_hr = s.rop_ft_hr, t.updated_at = current_timestamp()
 WHEN NOT MATCHED THEN
-  INSERT *;
+  INSERT (well_id, event_ts, rop_ft_hr, updated_at)
+  VALUES (s.well_id, s.event_ts, s.rop_ft_hr, current_timestamp());
 
--- Inspect table commit history & Time Travel
-DESCRIBE HISTORY silver_drilling_daily;
-SELECT * FROM silver_drilling_daily VERSION AS OF 5;
-RESTORE TABLE silver_drilling_daily TO VERSION AS OF 5;
+-- 2. Time Travel & History
+DESCRIBE HISTORY silver_telemetry;
+SELECT * FROM silver_telemetry VERSION AS OF 2;
+RESTORE TABLE silver_telemetry TO VERSION AS OF 2;
 
--- File compaction & cleanup
-OPTIMIZE silver_drilling_daily ZORDER BY (well_id, event_date);
-VACUUM silver_drilling_daily RETAIN 168 HOURS;`
+-- 3. Maintenance (Compaction & Cleanup)
+OPTIMIZE silver_telemetry ZORDER BY (well_id, event_date);
+VACUUM silver_telemetry RETAIN 168 HOURS;
+
+-- 4. SCD Type 2 Pattern (Expire changed rows + Insert new current rows)
+MERGE INTO dim_rig AS t
+USING staged_rigs AS s
+ON t.rig_id = s.rig_id AND t.is_current = true
+WHEN MATCHED AND t.operator_name <> s.operator_name THEN
+  UPDATE SET t.is_current = false, t.effective_end_date = current_date();`
       }
     ];
 
     // =========================================================================
-    // 2. STATE MANAGEMENT (localStorage)
+    // STATE MANAGEMENT (localStorage)
     // =========================================================================
-    const STORAGE_KEY_ROADMAP = "bh_sde_roadmap_v1";
-    const STORAGE_KEY_QUESTIONS = "bh_sde_questions_v1";
-    const STORAGE_KEY_THEME = "bh_sde_theme_v1";
 
-    let completedTasks = new Set();
-    let masteredQuestions = new Set();
-    let activeTab = "overview";
-    let activeResourcePlatform = "All";
-    let activeQuestionCategory = "All";
-
-    function loadState() {
+    function loadSet(key) {
       try {
-        const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY_ROADMAP) || "[]");
-        const savedQs = JSON.parse(localStorage.getItem(STORAGE_KEY_QUESTIONS) || "[]");
-        completedTasks = new Set(Array.isArray(savedTasks) ? savedTasks : []);
-        masteredQuestions = new Set(Array.isArray(savedQs) ? savedQs : []);
-
-        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
-        if (savedTheme === "dark") {
-          document.documentElement.classList.add("dark");
-        }
-        updateThemeIcons();
+        const raw = localStorage.getItem(key);
+        if (!raw) return new Set();
+        return new Set(JSON.parse(raw));
       } catch (e) {
-        console.error("Error loading localStorage state:", e);
+        return new Set();
       }
     }
 
-    function saveState() {
+    function saveSet(key, setObj) {
       try {
-        localStorage.setItem(STORAGE_KEY_ROADMAP, JSON.stringify([...completedTasks]));
-        localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify([...masteredQuestions]));
+        localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
       } catch (e) {
-        console.error("Error saving localStorage state:", e);
+        // Ignore storage quota errors gracefully
       }
     }
 
+    const state = {
+      activeTab: 'overview',
+      completedTasks: loadSet(STORAGE_KEYS.ROADMAP),
+      masteredQuestions: loadSet(STORAGE_KEYS.QUESTIONS),
+      resourcePlatform: 'All',
+      resourceSearch: '',
+      questionCategory: 'All',
+      questionSearch: '',
+      unmasteredOnly: false
+    };
+
     // =========================================================================
-    // 3. UI UTILITIES (Toast, Clipboard, Theme, Tabs)
+    // UTILITY: TOAST & CLIPBOARD COPY
     // =========================================================================
+
+    let toastTimer = null;
     function showToast(message) {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      toast.className = "pointer-events-auto bg-slate-900 dark:bg-bh-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 dark:border-bh-500 transition-all duration-300 opacity-0 translate-y-2";
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove("opacity-0", "translate-y-2");
-      });
-
-      setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
-        setTimeout(() => toast.remove(), 300);
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
       }, 2200);
     }
 
-    function copyTextToClipboard(text) {
+    function copyTextToClipboard(text, buttonEl) {
+      let copied = false;
       try {
-        const textarea = document.createElement("textarea");
+        const textarea = document.createElement('textarea');
         textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
         document.body.appendChild(textarea);
         textarea.select();
-        document.execCommand("copy");
+        copied = document.execCommand('copy');
         document.body.removeChild(textarea);
-        showToast("Copied code to clipboard!");
       } catch (err) {
-        showToast("Unable to copy automatically.");
+        copied = false;
       }
+
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+
+      if (buttonEl) {
+        const original = buttonEl.textContent;
+        buttonEl.textContent = '✓ Copied!';
+        buttonEl.classList.add('bg-emerald-600', 'text-white');
+        setTimeout(() => {
+          buttonEl.textContent = original;
+          buttonEl.classList.remove('bg-emerald-600', 'text-white');
+        }, 1600);
+      }
+      showToast('Code snippet copied to clipboard!');
     }
 
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      try {
-        localStorage.setItem(STORAGE_KEY_THEME, isDark ? "dark" : "light");
-      } catch (e) {}
-      updateThemeIcons();
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
-    function updateThemeIcons() {
-      const isDark = document.documentElement.classList.contains("dark");
-      document.querySelectorAll(".theme-icon").forEach(el => {
-        el.textContent = isDark ? "☀️" : "🌙";
-      });
-    }
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
 
     function switchTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("hidden", panel.id !== `tab-${tabId}`);
+      state.activeTab = tabId;
+
+      // Toggle panels
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabId);
       });
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      // Update Desktop nav styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabId;
-        if (isActive) {
-          btn.className = "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 border-bh-600 dark:border-bh-400 text-bh-700 dark:text-bh-300 bg-bh-50/50 dark:bg-bh-900/20 rounded-t-lg transition-colors";
-        } else {
-          btn.className = "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700 rounded-t-lg transition-colors";
-        }
+        btn.className = isActive
+          ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors bg-teal-600 text-white'
+          : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:text-white hover:bg-slate-700/60';
       });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Update Mobile nav styles
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-teal-400 font-semibold'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-slate-400 hover:text-white';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // 4. PROGRESS & OVERVIEW RENDERING
+    // PROGRESS & OVERVIEW RENDERING
     // =========================================================================
-    function updateAllProgress() {
-      const totalTasks = ROADMAP_WEEKS.reduce((sum, w) => sum + w.tasks.length, 0);
-      const totalQs = INTERVIEW_QUESTIONS.length;
-      const doneTasks = completedTasks.size;
-      const doneQs = masteredQuestions.size;
 
-      const totalItems = totalTasks + totalQs;
-      const overallPct = totalItems > 0 ? Math.round(((doneTasks + doneQs) / totalItems) * 100) : 0;
+    function updateProgressUI() {
+      const totalTasks = ROADMAP_WEEKS.reduce((acc, w) => acc + w.tasks.length, 0);
+      const doneTasks = state.completedTasks.size;
+      const totalQs = QUESTIONS.length;
+      const doneQs = state.masteredQuestions.size;
 
-      document.getElementById("overall-progress-text").textContent = `${overallPct}%`;
-      document.getElementById("overall-progress-bar").style.width = `${overallPct}%`;
+      const overallPct = Math.round(((doneTasks + doneQs) / (totalTasks + totalQs)) * 100);
 
-      document.getElementById("overview-roadmap-stat").textContent = `${doneTasks} / ${totalTasks}`;
-      document.getElementById("overview-questions-stat").textContent = `${doneQs} / ${totalQs}`;
+      document.getElementById('header-progress-pill').textContent = overallPct + '%';
+      document.getElementById('hero-progress-pct').textContent = overallPct + '%';
+      document.getElementById('hero-progress-bar').style.width = overallPct + '%';
+      document.getElementById('hero-roadmap-count').textContent = `${doneTasks} / ${totalTasks}`;
+      document.getElementById('hero-questions-count').textContent = `${doneQs} / ${totalQs}`;
 
-      renderSkillGaps();
+      renderSkillPillars();
     }
 
-    function renderSkillGaps() {
-      const container = document.getElementById("skill-gaps-grid");
+    function renderSkillPillars() {
+      const container = document.getElementById('skill-pillars-grid');
+      if (!container) return;
+
       const allTasks = ROADMAP_WEEKS.flatMap(w => w.tasks);
 
-      container.innerHTML = SKILL_GAPS.map(gap => {
-        const relatedTasks = allTasks.filter(t => t.skill === gap.id);
-        const relatedQs = INTERVIEW_QUESTIONS.filter(q => q.category === gap.questionCategory);
-
-        const doneCount =
-          relatedTasks.filter(t => completedTasks.has(t.id)).length +
-          relatedQs.filter(q => masteredQuestions.has(q.id)).length;
-        const totalCount = relatedTasks.length + relatedQs.length;
-        const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+      container.innerHTML = SKILL_PILLARS.map(pillar => {
+        const pTasks = allTasks.filter(t => t.pillar === pillar.id);
+        const pDone = pTasks.filter(t => state.completedTasks.has(t.id)).length;
+        const pct = pTasks.length ? Math.round((pDone / pTasks.length) * 100) : 0;
 
         return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <h4 class="font-bold text-sm text-slate-900 dark:text-white">${gap.title}</h4>
-                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${pct === 100 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-bh-50 text-bh-700 dark:bg-bh-900/50 dark:text-bh-300'}">${pct}%</span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">${gap.desc}</p>
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xl">${pillar.icon}</span>
+              <span class="text-xs font-bold ${pct === 100 ? 'text-emerald-700 bg-emerald-100' : 'text-teal-700 bg-teal-100'} px-2 py-0.5 rounded-full">${pct}%</span>
             </div>
             <div>
-              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-bh-600 dark:bg-bh-400 rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 font-medium">
-                <span>${doneCount} of ${totalCount} items complete</span>
-                <button onclick="jumpToCategory('${gap.questionCategory}')" class="text-bh-600 dark:text-bh-400 hover:underline font-semibold">Practice Qs &rarr;</button>
+              <div class="font-bold text-slate-900 text-sm">${pillar.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5 mb-2">${pDone} of ${pTasks.length} tasks</div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${pct === 100 ? 'bg-emerald-500' : 'bg-teal-600'} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
               </div>
             </div>
           </div>
         `;
-      }).join("");
-    }
-
-    function jumpToCategory(cat) {
-      activeQuestionCategory = cat;
-      switchTab("questions");
-      renderQuestionFilters();
-      renderQuestions();
+      }).join('');
     }
 
     // =========================================================================
-    // 5. ROADMAP RENDERING
+    // ROADMAP RENDERING
     // =========================================================================
+
     function renderRoadmap() {
-      const container = document.getElementById("roadmap-container");
+      const container = document.getElementById('roadmap-weeks-container');
+      if (!container) return;
+
       container.innerHTML = ROADMAP_WEEKS.map(weekObj => {
-        const doneInWeek = weekObj.tasks.filter(t => completedTasks.has(t.id)).length;
-        const pct = Math.round((doneInWeek / weekObj.tasks.length) * 100);
+        const doneCount = weekObj.tasks.filter(t => state.completedTasks.has(t.id)).length;
+        const total = weekObj.tasks.length;
+        const pct = Math.round((doneCount / total) * 100);
 
         const tasksHtml = weekObj.tasks.map(task => {
-          const isChecked = completedTasks.has(task.id);
+          const checked = state.completedTasks.has(task.id);
           return `
-            <label class="flex items-start gap-3 p-3 rounded-xl border ${isChecked ? 'bg-bh-50/60 dark:bg-bh-950/30 border-bh-200 dark:border-bh-800/60' : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800'} cursor-pointer hover:border-bh-400 transition">
-              <input type="checkbox" data-task-id="${task.id}" ${isChecked ? "checked" : ""} class="roadmap-checkbox mt-0.5 w-4 h-4 rounded text-bh-600 focus:ring-bh-600 cursor-pointer shrink-0" />
-              <span class="text-sm leading-snug ${isChecked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
-                ${task.text}
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors">
+              <input
+                type="checkbox"
+                data-task-id="${task.id}"
+                ${checked ? 'checked' : ''}
+                class="roadmap-checkbox mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300 shrink-0"
+              />
+              <span class="text-sm leading-snug ${checked ? 'line-through text-slate-400' : 'text-slate-700'}">
+                ${escapeHtml(task.text)}
               </span>
             </label>
           `;
-        }).join("");
+        }).join('');
 
         return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col">
-            <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-2">
               <div>
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">${weekObj.title}</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${weekObj.subtitle}</p>
+                <h4 class="font-bold text-slate-900 text-base">${weekObj.title}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${weekObj.subtitle}</p>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-bh-700 dark:text-bh-400 shrink-0">
-                ${doneInWeek}/${weekObj.tasks.length}
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${pct === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-teal-50 text-teal-700'}">
+                ${doneCount}/${total}
               </span>
             </div>
-            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
-              <div class="h-full bg-bh-600 dark:bg-bh-400 rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+              <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
             </div>
-            <div class="space-y-2.5 flex-1">
+            <div class="space-y-1 flex-1">
               ${tasksHtml}
             </div>
           </div>
         `;
-      }).join("");
+      }).join('');
 
-      container.querySelectorAll(".roadmap-checkbox").forEach(cb => {
-        cb.addEventListener("change", (e) => {
+      // Attach checkbox listeners
+      container.querySelectorAll('.roadmap-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
           const id = e.target.dataset.taskId;
           if (e.target.checked) {
-            completedTasks.add(id);
+            state.completedTasks.add(id);
           } else {
-            completedTasks.delete(id);
+            state.completedTasks.delete(id);
           }
-          saveState();
+          saveSet(STORAGE_KEYS.ROADMAP, state.completedTasks);
           renderRoadmap();
-          updateAllProgress();
+          updateProgressUI();
         });
       });
     }
 
     // =========================================================================
-    // 6. RESOURCE HUB RENDERING
+    // RESOURCES RENDERING
     // =========================================================================
-    const PLATFORMS = ["All", "YouTube", "Udemy", "Coursera", "Practice & Labs"];
 
-    function renderResourceFilters() {
-      const container = document.getElementById("resource-filters");
-      container.innerHTML = PLATFORMS.map(p => {
-        const isActive = activeResourcePlatform === p;
-        return `
-          <button data-platform="${p}" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-            isActive
-              ? "bg-bh-600 text-white shadow-sm"
-              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-bh-500"
-          }">
-            ${p}
-          </button>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".res-filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeResourcePlatform = btn.dataset.platform;
-          renderResourceFilters();
-          renderResources();
-        });
-      });
+    function getPlatformBadgeClass(platform) {
+      switch (platform) {
+        case 'YouTube': return 'bg-rose-50 text-rose-700 border-rose-200';
+        case 'Udemy': return 'bg-purple-50 text-purple-700 border-purple-200';
+        case 'Coursera': return 'bg-blue-50 text-blue-700 border-blue-200';
+        default: return 'bg-teal-50 text-teal-700 border-teal-200';
+      }
     }
 
     function renderResources() {
-      const query = (document.getElementById("resource-search").value || "").toLowerCase().trim();
-      const container = document.getElementById("resources-grid");
+      const grid = document.getElementById('resources-grid');
+      const empty = document.getElementById('resources-empty');
+      if (!grid || !empty) return;
 
+      const query = state.resourceSearch.trim().toLowerCase();
       const filtered = RESOURCES.filter(r => {
-        const matchesPlatform = activeResourcePlatform === "All" || r.platform === activeResourcePlatform;
-        const matchesQuery = !query ||
+        const matchPlatform = state.resourcePlatform === 'All' || r.platform === state.resourcePlatform;
+        const matchSearch = !query ||
           r.title.toLowerCase().includes(query) ||
-          r.author.toLowerCase().includes(query) ||
           r.desc.toLowerCase().includes(query) ||
-          r.topics.some(t => t.toLowerCase().includes(query));
-        return matchesPlatform && matchesQuery;
+          r.tag.toLowerCase().includes(query) ||
+          r.platform.toLowerCase().includes(query);
+        return matchPlatform && matchSearch;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 dark:text-slate-400 text-sm">No resources match your filter. Try clearing the search.</div>`;
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
         return;
       }
 
-      container.innerHTML = filtered.map(r => {
-        const isFree = r.cost.toLowerCase().includes("free");
-        const platformBadgeColor =
-          r.platform === "YouTube" ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border-red-200 dark:border-red-800/60" :
-          r.platform === "Udemy" ? "bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border-purple-200 dark:border-purple-800/60" :
-          r.platform === "Coursera" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200 dark:border-blue-800/60" :
-          "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800/60";
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md hover:border-bh-400 dark:hover:border-bh-600 transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${platformBadgeColor}">${r.platform}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isFree ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${r.cost}</span>
-              </div>
-              <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-snug mb-1">${r.title}</h3>
-              <p class="text-xs font-medium text-slate-400 dark:text-slate-500 mb-2.5">By ${r.author}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${r.desc}</p>
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(r => `
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer"
+           class="group bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-teal-400 hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getPlatformBadgeClass(r.platform)}">
+                ${r.platform}
+              </span>
+              <span class="text-xs font-medium text-slate-400">${r.tag}</span>
             </div>
-            <div>
-              <div class="flex flex-wrap gap-1.5 mb-4">
-                ${r.topics.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium">${t}</span>`).join("")}
-              </div>
-              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 dark:bg-bh-600 hover:bg-bh-600 dark:hover:bg-bh-500 text-white text-xs font-semibold transition">
-                Open Resource &nearr;
-              </a>
-            </div>
+            <h4 class="font-bold text-slate-900 group-hover:text-teal-700 transition-colors text-sm sm:text-base leading-snug mb-2">
+              ${escapeHtml(r.title)}
+            </h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              ${escapeHtml(r.desc)}
+            </p>
           </div>
-        `;
-      }).join("");
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-teal-700">
+            <span>Open Resource</span>
+            <span class="group-hover:translate-x-0.5 transition-transform">↗</span>
+          </div>
+        </a>
+      `).join('');
     }
 
     // =========================================================================
-    // 7. INTERVIEW QUESTION BANK RENDERING
+    // INTERVIEW QUESTIONS RENDERING
     // =========================================================================
-    const Q_CATEGORIES = [
-      "All",
-      "Advanced SQL",
-      "Python for DE",
-      "PySpark",
-      "Databricks & Delta Lake",
-      "Data Modeling & Quality",
-      "SWE-to-DE & Behavioral"
-    ];
-
-    function renderQuestionFilters() {
-      const container = document.getElementById("question-filters");
-      container.innerHTML = Q_CATEGORIES.map(cat => {
-        const isActive = activeQuestionCategory === cat;
-        return `
-          <button data-qcat="${cat}" class="q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-            isActive
-              ? "bg-bh-600 text-white shadow-sm"
-              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-bh-500"
-          }">
-            ${cat}
-          </button>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".q-filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeQuestionCategory = btn.dataset.qcat;
-          renderQuestionFilters();
-          renderQuestions();
-        });
-      });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
 
     function renderQuestions() {
-      const query = (document.getElementById("question-search").value || "").toLowerCase().trim();
-      const hideMastered = document.getElementById("hide-mastered-toggle").checked;
-      const container = document.getElementById("questions-list");
+      const list = document.getElementById('questions-list');
+      const empty = document.getElementById('questions-empty');
+      if (!list || !empty) return;
 
-      const filtered = INTERVIEW_QUESTIONS.filter(q => {
-        const matchesCat = activeQuestionCategory === "All" || q.category === activeQuestionCategory;
-        const matchesMastered = !hideMastered || !masteredQuestions.has(q.id);
-        const matchesQuery = !query ||
-          q.question.toLowerCase().includes(query) ||
-          q.answer.toLowerCase().includes(query) ||
-          q.category.toLowerCase().includes(query);
-        return matchesCat && matchesMastered && matchesQuery;
+      const query = state.questionSearch.trim().toLowerCase();
+      const filtered = QUESTIONS.filter(item => {
+        const matchCat = state.questionCategory === 'All' || item.category === state.questionCategory;
+        const matchUnmastered = !state.unmasteredOnly || !state.masteredQuestions.has(item.id);
+        const matchSearch = !query ||
+          item.q.toLowerCase().includes(query) ||
+          item.a.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        return matchCat && matchUnmastered && matchSearch;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">No questions match your current filters.</div>`;
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
         return;
       }
 
-      container.innerHTML = filtered.map((q, idx) => {
-        const isMastered = masteredQuestions.has(q.id);
-        const diffBadge = q.difficulty === "Senior"
-          ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-          : "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300";
-
-        const codeBlockHtml = q.code ? `
-          <div class="mt-4 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-            <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800">
-              <span class="text-[11px] font-mono uppercase text-slate-400">${q.codeLang || "code"}</span>
-              <button data-copy-q="${q.id}" class="copy-q-btn text-[11px] font-semibold text-bh-300 hover:text-white transition">Copy Code</button>
-            </div>
-            <pre class="p-4 text-xs text-slate-200 overflow-x-auto leading-relaxed"><code>${escapeHtml(q.code)}</code></pre>
-          </div>
-        ` : "";
-
+      empty.classList.add('hidden');
+      list.innerHTML = filtered.map((item, idx) => {
+        const isMastered = state.masteredQuestions.has(item.id);
         return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isMastered ? 'border-emerald-300 dark:border-emerald-800/70' : 'border-slate-200 dark:border-slate-800'} shadow-sm overflow-hidden transition">
-            <button data-accordion="${q.id}" class="accordion-trigger w-full text-left px-5 py-4 flex items-start justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <div class="bg-white rounded-2xl border ${isMastered ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} shadow-sm overflow-hidden">
+            <button type="button" data-q-toggle="${item.id}" class="q-toggle-btn w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-slate-50/80 transition-colors">
               <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-bh-600 dark:text-bh-400">${q.category}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${diffBadge}">${q.difficulty}</span>
-                  ${isMastered ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">&#10003; Mastered</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${item.category}</span>
+                  ${isMastered ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">✓ Mastered</span>' : ''}
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${q.question}</h3>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${escapeHtml(item.q)}</h4>
               </div>
-              <span class="accordion-chevron text-slate-400 text-lg font-bold transition-transform duration-200 shrink-0 mt-1">&#9662;</span>
+              <span class="q-chevron text-slate-400 font-bold text-lg leading-none mt-1 transition-transform">▾</span>
             </button>
 
-            <div id="body-${q.id}" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-              <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                ${q.answer}
-              </div>
-              ${codeBlockHtml}
-              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
-                <button data-master-id="${q.id}" class="master-btn px-4 py-2 rounded-xl text-xs font-semibold transition ${
-                  isMastered
-                    ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300"
-                    : "bg-bh-600 hover:bg-bh-700 text-white shadow-sm"
-                }">
-                  ${isMastered ? "&#10003; Marked as Mastered (Click to Undo)" : "Mark as Mastered"}
+            <div id="ans-${item.id}" class="hidden px-4 sm:px-5 pb-5 pt-1 border-t border-slate-100 space-y-3">
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(item.a)}</p>
+              ${item.code ? `
+                <div class="relative rounded-xl bg-slate-900 text-slate-100 p-3.5 overflow-x-auto">
+                  <pre class="code-block text-xs leading-relaxed"><code>${escapeHtml(item.code)}</code></pre>
+                </div>
+              ` : ''}
+              <div class="flex items-center justify-end pt-1">
+                <button type="button" data-master-id="${item.id}"
+                  class="master-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                    isMastered
+                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                      : 'bg-slate-100 text-slate-700 hover:bg-teal-600 hover:text-white'
+                  }">
+                  ${isMastered ? '✓ Mastered (Click to Undo)' : 'Mark as Mastered'}
                 </button>
               </div>
             </div>
           </div>
         `;
-      }).join("");
+      }).join('');
 
-      // Attach Accordion Listeners
-      container.querySelectorAll(".accordion-trigger").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.accordion;
-          const body = document.getElementById(`body-${id}`);
-          const chevron = btn.querySelector(".accordion-chevron");
-          const isHidden = body.classList.toggle("hidden");
-          chevron.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      // Accordion toggle listeners
+      list.querySelectorAll('.q-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.qToggle;
+          const panel = document.getElementById('ans-' + id);
+          const chevron = btn.querySelector('.q-chevron');
+          if (!panel) return;
+          const isHidden = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !isHidden);
+          if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
         });
       });
 
-      // Attach Mastered Listeners
-      container.querySelectorAll(".master-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
+      // Mastered toggle listeners
+      list.querySelectorAll('.master-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
           const id = btn.dataset.masterId;
-          if (masteredQuestions.has(id)) {
-            masteredQuestions.delete(id);
-            showToast("Removed from Mastered");
+          if (state.masteredQuestions.has(id)) {
+            state.masteredQuestions.delete(id);
           } else {
-            masteredQuestions.add(id);
-            showToast("Question marked as Mastered!");
+            state.masteredQuestions.add(id);
+            showToast('Question marked as mastered!');
           }
-          saveState();
-          updateAllProgress();
+          saveSet(STORAGE_KEYS.QUESTIONS, state.masteredQuestions);
+          renderQuestions();
+          updateProgressUI();
+        });
+      });
+    }
+
+    // =========================================================================
+    // CHEAT SHEETS RENDERING
+    // =========================================================================
+
+    function renderCheatSheets() {
+      const container = document.getElementById('cheatsheets-container');
+      if (!container) return;
+
+      container.innerHTML = CHEAT_SHEETS.map(cs => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-700 text-white">${cs.badge}</span>
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base">${cs.title}</h4>
+            </div>
+            <button type="button" data-copy-id="${cs.id}" class="copy-cs-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-teal-50 hover:border-teal-400 hover:text-teal-700 transition-colors">
+              Copy Code
+            </button>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 sm:p-5 overflow-x-auto">
+            <pre class="code-block text-xs sm:text-[13px] leading-relaxed"><code>${escapeHtml(cs.code)}</code></pre>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.copy-cs-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cs = CHEAT_SHEETS.find(item => item.id === btn.dataset.copyId);
+          if (cs) copyTextToClipboard(cs.code, btn);
+        });
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Desktop & Mobile Navigation
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Roadmap Reset (Inline confirmation, no confirm())
+      const resetBtn = document.getElementById('reset-roadmap-btn');
+      const confirmBox = document.getElementById('reset-confirm-box');
+      const confirmYes = document.getElementById('confirm-reset-yes');
+      const confirmNo = document.getElementById('confirm-reset-no');
+
+      resetBtn.addEventListener('click', () => {
+        resetBtn.classList.add('hidden');
+        confirmBox.classList.remove('hidden');
+        confirmBox.classList.add('flex');
+      });
+
+      confirmNo.addEventListener('click', () => {
+        confirmBox.classList.add('hidden');
+        confirmBox.classList.remove('flex');
+        resetBtn.classList.remove('hidden');
+      });
+
+      confirmYes.addEventListener('click', () => {
+        state.completedTasks.clear();
+        saveSet(STORAGE_KEYS.ROADMAP, state.completedTasks);
+        renderRoadmap();
+        updateProgressUI();
+        confirmBox.classList.add('hidden');
+        confirmBox.classList.remove('flex');
+        resetBtn.classList.remove('hidden');
+        showToast('Roadmap progress reset.');
+      });
+
+      // Resource Filters & Search
+      document.querySelectorAll('.res-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.resourcePlatform = btn.dataset.platform;
+          document.querySelectorAll('.res-filter-btn').forEach(b => {
+            const active = b.dataset.platform === state.resourcePlatform;
+            b.className = active
+              ? 'res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-700 text-white transition-colors'
+              : 'res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+          });
+          renderResources();
+        });
+      });
+
+      document.getElementById('resource-search').addEventListener('input', (e) => {
+        state.resourceSearch = e.target.value;
+        renderResources();
+      });
+
+      // Question Filters, Search & Unmastered Toggle
+      document.querySelectorAll('.q-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.questionCategory = btn.dataset.cat;
+          document.querySelectorAll('.q-filter-btn').forEach(b => {
+            const active = b.dataset.cat === state.questionCategory;
+            b.className = active
+              ? 'q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-700 text-white transition-colors'
+              : 'q-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+          });
           renderQuestions();
         });
       });
 
-      // Attach Code Copy Listeners
-      container.querySelectorAll(".copy-q-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const qObj = INTERVIEW_QUESTIONS.find(q => q.id === btn.dataset.copyQ);
-          if (qObj && qObj.code) copyTextToClipboard(qObj.code);
-        });
-      });
-    }
-
-    // =========================================================================
-    // 8. CHEAT SHEETS RENDERING
-    // =========================================================================
-    function renderCheatSheets() {
-      const container = document.getElementById("cheatsheet-cards");
-      container.innerHTML = CHEATSHEETS.map((cs, i) => `
-        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-sm">
-          <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900 border-b border-slate-800">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2 py-0.5 rounded bg-bh-600/30 text-bh-300 font-mono text-[11px] font-bold uppercase">${cs.lang}</span>
-              <h4 class="text-sm font-bold text-white">${cs.title}</h4>
-            </div>
-            <button data-cs-idx="${i}" class="copy-cs-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-bh-600 text-white text-xs font-semibold transition">
-              Copy Snippet
-            </button>
-          </div>
-          <pre class="p-5 text-xs sm:text-sm text-slate-200 overflow-x-auto leading-relaxed"><code>${escapeHtml(cs.code)}</code></pre>
-        </div>
-      `).join("");
-
-      container.querySelectorAll(".copy-cs-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cs = CHEATSHEETS[Number(btn.dataset.csIdx)];
-          if (cs) copyTextToClipboard(cs.code);
-        });
-      });
-    }
-
-    // =========================================================================
-    // 9. INITIALIZATION & EVENT BINDING
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      loadState();
-
-      // Tab buttons
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      document.getElementById('question-search').addEventListener('input', (e) => {
+        state.questionSearch = e.target.value;
+        renderQuestions();
       });
 
-      // Theme toggles
-      document.getElementById("theme-toggle-desktop").addEventListener("click", toggleTheme);
-      document.getElementById("theme-toggle-mobile").addEventListener("click", toggleTheme);
-
-      // Roadmap reset inline confirmation
-      const resetBanner = document.getElementById("reset-confirm-banner");
-      document.getElementById("reset-roadmap-btn").addEventListener("click", () => {
-        resetBanner.classList.remove("hidden");
-      });
-      document.getElementById("confirm-reset-no").addEventListener("click", () => {
-        resetBanner.classList.add("hidden");
-      });
-      document.getElementById("confirm-reset-yes").addEventListener("click", () => {
-        completedTasks.clear();
-        saveState();
-        resetBanner.classList.add("hidden");
-        renderRoadmap();
-        updateAllProgress();
-        showToast("Roadmap checklist reset.");
+      document.getElementById('unmastered-only-toggle').addEventListener('change', (e) => {
+        state.unmasteredOnly = e.target.checked;
+        renderQuestions();
       });
 
-      // Search & Filter listeners
-      document.getElementById("resource-search").addEventListener("input", renderResources);
-      document.getElementById("question-search").addEventListener("input", renderQuestions);
-      document.getElementById("hide-mastered-toggle").addEventListener("change", renderQuestions);
-
-      // Initial renders
-      switchTab("overview");
+      // Initial Render
       renderRoadmap();
-      renderResourceFilters();
       renderResources();
-      renderQuestionFilters();
       renderQuestions();
       renderCheatSheets();
-      updateAllProgress();
+      updateProgressUI();
     });
   </script>
 </body>
